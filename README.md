@@ -1,18 +1,18 @@
-# 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
+# HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)
 > **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) và kết nối WinForms Client (CRUD)
 
 ---
 
-## 🏗️ 1. Mô hình kiến trúc hệ thống (Client - Server)
+## 1. Mô hình kiến trúc hệ thống (Client - Server)
 
 Solution gồm hai project độc lập, giao tiếp qua HTTP API:
 
 * **`MiniSupermarket.API` (Backend):** ASP.NET Core Web API trên .NET 8.0, quản lý danh mục và khách hàng bằng dữ liệu In-Memory, cung cấp các endpoint CRUD và tìm kiếm.
 * **`MiniSupermarket.WinForms` (Frontend Client):** Windows Forms trên .NET 8.0, dùng `HttpClient` và `System.Net.Http.Json` để gọi API, hiển thị dữ liệu trên `DataGridView`.
 
-## 🛠️ 2. Công nghệ và công cụ
+## 2. Công nghệ và công cụ
 
 * **Ngôn ngữ:** C# / .NET 8.0
 * **Backend:** ASP.NET Core Web API, Controllers, In-Memory Data, LINQ
@@ -20,7 +20,7 @@ Solution gồm hai project độc lập, giao tiếp qua HTTP API:
 * **Kiểm thử API:** Swagger UI (`Swashbuckle.AspNetCore`)
 * **Môi trường phát triển:** Visual Studio 2022 trở lên
 
-## 📂 3. Cấu trúc solution và phân hệ
+## 3. Cấu trúc solution và phân hệ
 
 ```text
 Mini-SuperMarket-hotensinhvien/
@@ -52,7 +52,7 @@ Mini-SuperMarket-hotensinhvien/
 
 `/api/customers` hỗ trợ lấy toàn bộ dữ liệu, lấy theo ID, tìm theo tên hoặc số điện thoại, thêm, sửa và xóa. API khởi chạy với năm khách hàng mẫu, yêu cầu tên và số điện thoại, đồng thời trả về HTTP 409 khi số điện thoại bị trùng.
 
-## 🚀 4. Hướng dẫn chạy và kiểm thử
+## 4. Hướng dẫn chạy và kiểm thử
 
 1. Mở `Mini-SuperMarket-hotensinhvien.sln` bằng Visual Studio.
 2. Chạy `MiniSupermarket.API` trước và mở Swagger UI tại `https://localhost:7123/swagger`.
@@ -62,7 +62,7 @@ Mini-SuperMarket-hotensinhvien/
 
 Dữ liệu đang được lưu trong RAM nên sẽ trở về dữ liệu mẫu khi khởi động lại Web API.
 
-## 👨‍💻 5. Tác giả
+## 5. Tác giả
 
 * **Họ tên sinh viên:** Mai Văn An
 * **Mã sinh viên:** 2124110336
