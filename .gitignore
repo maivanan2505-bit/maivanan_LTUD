@@ -1,0 +1,22 @@
+## Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+artifacts/
+.dotnet-home/
+.nuget-packages/
+
+## NuGet and IDE caches
+*.nupkg
+TestResults/
+.idea/

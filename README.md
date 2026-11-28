@@ -1,1 +1,69 @@
-# maivanan_LTUD
+# 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
+
+> **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)
+> **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) và kết nối WinForms Client (CRUD)
+
+---
+
+## 🏗️ 1. Mô hình kiến trúc hệ thống (Client - Server)
+
+Solution gồm hai project độc lập, giao tiếp qua HTTP API:
+
+* **`MiniSupermarket.API` (Backend):** ASP.NET Core Web API trên .NET 8.0, quản lý danh mục và khách hàng bằng dữ liệu In-Memory, cung cấp các endpoint CRUD và tìm kiếm.
+* **`MiniSupermarket.WinForms` (Frontend Client):** Windows Forms trên .NET 8.0, dùng `HttpClient` và `System.Net.Http.Json` để gọi API, hiển thị dữ liệu trên `DataGridView`.
+
+## 🛠️ 2. Công nghệ và công cụ
+
+* **Ngôn ngữ:** C# / .NET 8.0
+* **Backend:** ASP.NET Core Web API, Controllers, In-Memory Data, LINQ
+* **Frontend:** Windows Forms, `System.Net.Http.Json`
+* **Kiểm thử API:** Swagger UI (`Swashbuckle.AspNetCore`)
+* **Môi trường phát triển:** Visual Studio 2022 trở lên
+
+## 📂 3. Cấu trúc solution và phân hệ
+
+```text
+Mini-SuperMarket-hotensinhvien/
+├── Mini-SuperMarket-hotensinhvien.sln
+├── MiniSupermarket.API/
+│   ├── Controllers/
+│   │   ├── CategoriesController.cs
+│   │   └── CustomersController.cs
+│   ├── Models/
+│   │   ├── Category.cs
+│   │   └── Customer.cs
+│   ├── Properties/launchSettings.json
+│   ├── MiniSupermarket.API.csproj
+│   └── Program.cs
+├── MiniSupermarket.WinForms/
+│   ├── FormCategoryManagement.cs
+│   ├── FormCustomerManagement.cs
+│   ├── MiniSupermarket.WinForms.csproj
+│   └── Program.cs
+├── .gitignore
+└── README.md
+```
+
+### Quản lý nhóm hàng
+
+`/api/categories` hỗ trợ lấy toàn bộ dữ liệu, lấy theo ID, tìm kiếm theo tên, thêm, sửa và xóa. API khởi chạy với năm nhóm hàng mẫu.
+
+### Quản lý khách hàng thân thiết
+
+`/api/customers` hỗ trợ lấy toàn bộ dữ liệu, lấy theo ID, tìm theo tên hoặc số điện thoại, thêm, sửa và xóa. API khởi chạy với năm khách hàng mẫu, yêu cầu tên và số điện thoại, đồng thời trả về HTTP 409 khi số điện thoại bị trùng.
+
+## 🚀 4. Hướng dẫn chạy và kiểm thử
+
+1. Mở `Mini-SuperMarket-hotensinhvien.sln` bằng Visual Studio.
+2. Chạy `MiniSupermarket.API` trước và mở Swagger UI tại `https://localhost:7123/swagger`.
+3. Trên Swagger, thử các phương thức GET, GET theo ID, GET `/search`, POST, PUT và DELETE cho `categories` và `customers`. Với khách hàng, thử thêm một số điện thoại đã tồn tại để kiểm tra phản hồi 409 Conflict.
+4. Chạy `MiniSupermarket.WinForms`. Form nhóm hàng tự tải danh sách; nút **Khách hàng** mở form khách hàng. Hai form hỗ trợ tải, thêm, sửa, xóa và tìm kiếm.
+5. Có thể đặt cả hai project thành **Multiple startup projects** trong Solution Properties để chạy đồng thời. Giữ cổng HTTPS của API là `7123`, trùng với `BaseAddress` trong hai form WinForms.
+
+Dữ liệu đang được lưu trong RAM nên sẽ trở về dữ liệu mẫu khi khởi động lại Web API.
+
+## 👨‍💻 5. Tác giả
+
+* **Họ tên sinh viên:** Mai Văn An
+* **Mã sinh viên:** 2124110336
+* **Lớp học phần:** CCQ2111E
