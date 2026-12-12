@@ -62,6 +62,7 @@ public class CategoriesController : ControllerBase
 
     // PUT /api/categories/{id}: Cập nhật nhóm hàng.
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public IActionResult Update(int id, [FromBody] Category updateCategory)
     {
         var category = _categories.FirstOrDefault(item => item.CategoryId == id);
@@ -77,6 +78,7 @@ public class CategoriesController : ControllerBase
 
     // DELETE /api/categories/{id}: Xóa nhóm hàng.
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public IActionResult Delete(int id)
     {
         var category = _categories.FirstOrDefault(item => item.CategoryId == id);

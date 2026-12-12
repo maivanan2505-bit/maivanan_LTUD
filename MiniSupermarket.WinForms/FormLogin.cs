@@ -52,10 +52,18 @@ namespace MiniSupermarket.WinForms {
                     SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                     SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
                     MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    var mainForm = new FormCategoryManagement();
-                    Hide();
-                    mainForm.ShowDialog();
-                    Close();
+                    var mainForm = new FormHome();
+                    btnLogin.Enabled = false;
+                    txtUser.ReadOnly = true;
+                    txtPass.ReadOnly = true;
+                    btnLogin.Text = "Đã đăng nhập";
+                    mainForm.FormClosed += (_, _) => {
+                        btnLogin.Enabled = true;
+                        txtUser.ReadOnly = false;
+                        txtPass.ReadOnly = false;
+                        btnLogin.Text = "Đăng nhập hệ thống";
+                    };
+                    mainForm.Show(this);
                 } else {
                     MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }

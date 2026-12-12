@@ -28,11 +28,10 @@ public class FormCustomerManagement : Form
     private readonly Button btnDelete = new();
     private readonly Button btnSearch = new();
     private readonly Button btnOpenCategories = new();
-
     public FormCustomerManagement()
     {
         InitializeComponent();
-        Load += FormCustomerManagement_Load;
+        Activated += FormCustomerManagement_Activated;
     }
 
     private void InitializeComponent()
@@ -173,7 +172,7 @@ public class FormCustomerManagement : Form
     }
 
     // Tự động tải danh sách khi form vừa mở.
-    private async void FormCustomerManagement_Load(object? sender, EventArgs e)
+    private async void FormCustomerManagement_Activated(object? sender, EventArgs e)
     {
         if (SessionManager.CurrentRole != "Admin")
         {

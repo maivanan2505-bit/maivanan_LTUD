@@ -25,11 +25,10 @@ public class FormCategoryManagement : Form
     private readonly Button btnDelete = new();
     private readonly Button btnSearch = new();
     private readonly Button btnOpenCustomers = new();
-
     public FormCategoryManagement()
     {
         InitializeComponent();
-        Load += FormCategoryManagement_Load;
+        Activated += FormCategoryManagement_Activated;
     }
 
     private void InitializeComponent()
@@ -162,7 +161,19 @@ public class FormCategoryManagement : Form
     }
 
     // Tự động tải danh sách khi form vừa mở.
-    private async void FormCategoryManagement_Load(object? sender, EventArgs e) => await LoadDataAsync();
+    private async void FormCategoryManagement_Activated(object? sender, EventArgs e)
+    {
+        var isAdmin = SessionManager.CurrentRole == "Admin";
+        btnUpdate.Enabled = isAdmin;
+        btnDelete.Enabled = isAdmin;
+        if (!isAdmin)
+        {
+            btnUpdate.Text = "Sửa (Chỉ Admin)";
+            btnDelete.Text = "Xóa (Chỉ Admin)";
+        }
+        Text = $"Quản lý nhóm hàng | MiniSupermarket - Quyền: {SessionManager.CurrentRole}";
+        await LoadDataAsync();
+    }
 
     // Gọi GET và hiển thị danh mục lên DataGridView.
     private async Task LoadDataAsync()
