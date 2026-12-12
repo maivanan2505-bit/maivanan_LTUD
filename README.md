@@ -59,9 +59,10 @@ Mini-SuperMarket-hotensinhvien/
 
 1. Mở `Mini-SuperMarket-hotensinhvien.sln` bằng Visual Studio.
 2. Chạy `MiniSupermarket.API` trước và mở Swagger UI tại `https://localhost:7123/swagger`.
-3. Trên Swagger, thử các phương thức GET, GET theo ID, GET `/search`, POST, PUT và DELETE cho `categories` và `customers`. Với khách hàng, thử thêm một số điện thoại đã tồn tại để kiểm tra phản hồi 409 Conflict.
-4. Chạy `MiniSupermarket.WinForms`. Form nhóm hàng tự tải danh sách; nút **Khách hàng** mở form khách hàng. Hai form hỗ trợ tải, thêm, sửa, xóa và tìm kiếm.
-5. Có thể đặt cả hai project thành **Multiple startup projects** trong Solution Properties để chạy đồng thời. Giữ cổng HTTPS của API là `7123`, trùng với `BaseAddress` trong hai form WinForms.
+3. Thử GET `/api/categories` khi chưa đăng nhập để xác nhận 401. Đăng nhập tại POST `/api/auth/login`, rồi bấm **Authorize** và nhập JWT.
+4. Với token Cashier, xác nhận GET `/api/categories/staff-pos` trả 200, GET `/api/categories/admin-dashboard` trả 403; thử POST `/api/customers` với số điện thoại sai định dạng hoặc điểm âm để nhận 400.
+5. Với token Admin, xác nhận GET `/api/categories/admin-dashboard` trả 200 và DELETE `/api/customers/{id}` được phép. WinForms mở FormLogin trước; dùng tài khoản `admin / 123456` hoặc `cashier / 123456`.
+6. Có thể đặt cả hai project thành **Multiple startup projects** trong Solution Properties để chạy đồng thời. Giữ cổng HTTPS của API là `7123`, trùng với `BaseAddress` trong các form WinForms.
 
 Dữ liệu đang được lưu trong RAM nên sẽ trở về dữ liệu mẫu khi khởi động lại Web API.
 
