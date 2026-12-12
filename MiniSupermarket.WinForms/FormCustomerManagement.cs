@@ -1,14 +1,18 @@
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
 
 namespace MiniSupermarket.WinForms;
 
 public class FormCustomerManagement : Form
 {
     // Cùng địa chỉ API với form quản lý nhóm hàng.
-    private static readonly HttpClient _client = new()
+    private HttpClient GetAuthenticatedClient()
     {
-        BaseAddress = new Uri("https://localhost:7123/api/")
-    };
+        var client = new HttpClient { BaseAddress = new Uri("https://localhost:7123/api/") };
+        if (!string.IsNullOrEmpty(SessionManager.JwtToken))
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+        return client;
+    }
 
     private readonly DataGridView dgvCustomers = new();
     private readonly TextBox txtCustomerId = new();
@@ -169,13 +173,23 @@ public class FormCustomerManagement : Form
     }
 
     // Tự động tải danh sách khi form vừa mở.
-    private async void FormCustomerManagement_Load(object? sender, EventArgs e) => await LoadCustomersAsync();
+    private async void FormCustomerManagement_Load(object? sender, EventArgs e)
+    {
+        if (SessionManager.CurrentRole != "Admin")
+        {
+            btnDelete.Enabled = false;
+            btnDelete.Text = "Xóa (Chỉ Admin)";
+        }
+        Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+        await LoadCustomersAsync();
+    }
 
     private async Task LoadCustomersAsync()
     {
         await RunSafelyAsync(async () =>
         {
-            dgvCustomers.DataSource = await _client.GetFromJsonAsync<List<CustomerDto>>("customers") ?? [];
+            using var client = GetAuthenticatedClient();
+            dgvCustomers.DataSource = await client.GetFromJsonAsync<List<CustomerDto>>("customers") ?? [];
         });
     }
 
@@ -207,7 +221,8 @@ public class FormCustomerManagement : Form
                 RewardPoints = ReadPoints(),
                 MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
             };
-            using var response = await _client.PostAsJsonAsync("customers", newCustomer);
+            using var client = GetAuthenticatedClient();
+            using var response = await client.PostAsJsonAsync("customers", newCustomer);
             await EnsureSuccessAsync(response);
             MessageBox.Show("Thêm khách hàng mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             await LoadCustomersAsync();
@@ -235,7 +250,8 @@ public class FormCustomerManagement : Form
                 RewardPoints = ReadPoints(),
                 MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
             };
-            using var response = await _client.PutAsJsonAsync($"customers/{id}", updateCustomer);
+            using var client = GetAuthenticatedClient();
+            using var response = await client.PutAsJsonAsync($"customers/{id}", updateCustomer);
             await EnsureSuccessAsync(response);
             MessageBox.Show("Cập nhật khách hàng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             await LoadCustomersAsync();
@@ -257,7 +273,8 @@ public class FormCustomerManagement : Form
 
         await RunSafelyAsync(async () =>
         {
-            using var response = await _client.DeleteAsync($"customers/{id}");
+            using var client = GetAuthenticatedClient();
+            using var response = await client.DeleteAsync($"customers/{id}");
             await EnsureSuccessAsync(response);
             MessageBox.Show("Xóa khách hàng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             await LoadCustomersAsync();
@@ -278,7 +295,8 @@ public class FormCustomerManagement : Form
         await RunSafelyAsync(async () =>
         {
             var encodedKeyword = Uri.EscapeDataString(keyword);
-            dgvCustomers.DataSource = await _client.GetFromJsonAsync<List<CustomerDto>>($"customers/search?keyword={encodedKeyword}") ?? [];
+            using var client = GetAuthenticatedClient();
+            dgvCustomers.DataSource = await client.GetFromJsonAsync<List<CustomerDto>>($"customers/search?keyword={encodedKeyword}") ?? [];
         });
     }
 

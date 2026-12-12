@@ -1,14 +1,18 @@
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
 
 namespace MiniSupermarket.WinForms;
 
 public class FormCategoryManagement : Form
 {
     // Cổng HTTPS này khớp với MiniSupermarket.API/Properties/launchSettings.json.
-    private static readonly HttpClient _client = new()
+    private HttpClient GetAuthenticatedClient()
     {
-        BaseAddress = new Uri("https://localhost:7123/api/")
-    };
+        var client = new HttpClient { BaseAddress = new Uri("https://localhost:7123/api/") };
+        if (!string.IsNullOrEmpty(SessionManager.JwtToken))
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+        return client;
+    }
 
     private readonly DataGridView dgvCategories = new();
     private readonly TextBox txtId = new();
@@ -165,7 +169,8 @@ public class FormCategoryManagement : Form
     {
         await RunSafelyAsync(async () =>
         {
-            dgvCategories.DataSource = await _client.GetFromJsonAsync<List<CategoryDto>>("categories") ?? [];
+            using var client = GetAuthenticatedClient();
+            dgvCategories.DataSource = await client.GetFromJsonAsync<List<CategoryDto>>("categories") ?? [];
         });
     }
 
@@ -186,7 +191,8 @@ public class FormCategoryManagement : Form
         await RunSafelyAsync(async () =>
         {
             var newCategory = new { CategoryName = txtCategoryName.Text.Trim(), Description = txtDescription.Text.Trim() };
-            using var response = await _client.PostAsJsonAsync("categories", newCategory);
+            using var client = GetAuthenticatedClient();
+            using var response = await client.PostAsJsonAsync("categories", newCategory);
             await EnsureSuccessAsync(response);
             MessageBox.Show("Thêm mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             await LoadDataAsync();
@@ -206,7 +212,8 @@ public class FormCategoryManagement : Form
         await RunSafelyAsync(async () =>
         {
             var updateCategory = new { CategoryId = id, CategoryName = txtCategoryName.Text.Trim(), Description = txtDescription.Text.Trim() };
-            using var response = await _client.PutAsJsonAsync($"categories/{id}", updateCategory);
+            using var client = GetAuthenticatedClient();
+            using var response = await client.PutAsJsonAsync($"categories/{id}", updateCategory);
             await EnsureSuccessAsync(response);
             MessageBox.Show("Cập nhật thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             await LoadDataAsync();
@@ -228,7 +235,8 @@ public class FormCategoryManagement : Form
 
         await RunSafelyAsync(async () =>
         {
-            using var response = await _client.DeleteAsync($"categories/{id}");
+            using var client = GetAuthenticatedClient();
+            using var response = await client.DeleteAsync($"categories/{id}");
             await EnsureSuccessAsync(response);
             MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             await LoadDataAsync();
@@ -249,7 +257,8 @@ public class FormCategoryManagement : Form
         await RunSafelyAsync(async () =>
         {
             var encodedKeyword = Uri.EscapeDataString(keyword);
-            dgvCategories.DataSource = await _client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={encodedKeyword}") ?? [];
+            using var client = GetAuthenticatedClient();
+            dgvCategories.DataSource = await client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={encodedKeyword}") ?? [];
         });
     }
 

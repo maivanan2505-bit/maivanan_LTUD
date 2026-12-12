@@ -1,7 +1,7 @@
 # HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)
-> **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) và kết nối WinForms Client (CRUD)
+> **Bài thực hành:** Buổi 1 và Buổi 2 – CRUD, JWT, phân quyền vai trò và validation dữ liệu
 
 ---
 
@@ -29,6 +29,7 @@ Mini-SuperMarket-hotensinhvien/
 │   ├── Controllers/
 │   │   ├── CategoriesController.cs
 │   │   └── CustomersController.cs
+│   │   ├── AuthController.cs
 │   ├── Models/
 │   │   ├── Category.cs
 │   │   └── Customer.cs
@@ -38,6 +39,8 @@ Mini-SuperMarket-hotensinhvien/
 ├── MiniSupermarket.WinForms/
 │   ├── FormCategoryManagement.cs
 │   ├── FormCustomerManagement.cs
+│   ├── FormLogin.cs
+│   ├── SessionManager.cs
 │   ├── MiniSupermarket.WinForms.csproj
 │   └── Program.cs
 ├── .gitignore
@@ -61,6 +64,12 @@ Mini-SuperMarket-hotensinhvien/
 5. Có thể đặt cả hai project thành **Multiple startup projects** trong Solution Properties để chạy đồng thời. Giữ cổng HTTPS của API là `7123`, trùng với `BaseAddress` trong hai form WinForms.
 
 Dữ liệu đang được lưu trong RAM nên sẽ trở về dữ liệu mẫu khi khởi động lại Web API.
+
+## 5. Bảo mật Buổi 2
+
+`POST /api/auth/login` cấp JWT cho tài khoản mẫu `admin / 123456` (vai trò Admin) hoặc `cashier / 123456` (vai trò Cashier). API danh mục yêu cầu JWT hợp lệ; `/api/categories/admin-dashboard` chỉ cho Admin và `/api/categories/staff-pos` cho Admin hoặc Cashier. API khách hàng yêu cầu Admin hoặc Cashier cho các thao tác xem, tìm, thêm, sửa; chỉ Admin được xóa. Model Customer dùng Data Annotations để kiểm tra tên, số điện thoại, địa chỉ và điểm tích lũy; dữ liệu không hợp lệ trả HTTP 400.
+
+WinForms mở FormLogin trước, lưu token và vai trò trong SessionManager, gửi Bearer Token ở các lời gọi API. Form khách hàng khóa nút Xóa khi người đăng nhập là Cashier.
 
 ## 5. Tác giả
 
