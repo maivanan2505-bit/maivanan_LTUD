@@ -28,9 +28,10 @@ public class FormCustomerManagement : Form
     private readonly Button btnDelete = new();
     private readonly Button btnSearch = new();
     private readonly Button btnOpenCategories = new();
-    public FormCustomerManagement()
+    public FormCustomerManagement(bool embedded = false)
     {
         InitializeComponent();
+        btnOpenCategories.Visible = !embedded;
         Activated += FormCustomerManagement_Activated;
     }
 

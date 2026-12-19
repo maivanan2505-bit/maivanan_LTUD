@@ -52,7 +52,7 @@ namespace MiniSupermarket.WinForms {
                     SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                     SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
                     MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    var mainForm = new FormHome();
+                    var mainForm = new FormMainShell();
                     btnLogin.Enabled = false;
                     txtUser.ReadOnly = true;
                     txtPass.ReadOnly = true;
