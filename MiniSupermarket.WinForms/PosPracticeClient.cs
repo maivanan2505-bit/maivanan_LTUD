@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 
 namespace MiniSupermarket.WinForms;
 
@@ -39,8 +38,6 @@ internal sealed class PosPracticeClient : IHappyMartBusiness
     public async Task<IReadOnlyList<PracticeOrderRow>> GetOrdersAsync() =>
         await Client.GetFromJsonAsync<List<PracticeOrderRow>>("orders") ?? [];
 
-    public async Task<JsonElement> GetTablesAsync() =>
-        await Client.GetFromJsonAsync<JsonElement>("tables");
 
     private static async Task EnsureSuccess(HttpResponseMessage response)
     {

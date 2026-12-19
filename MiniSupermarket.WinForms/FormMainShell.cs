@@ -48,7 +48,6 @@ public sealed class FormMainShell : Form
         AddMenuButton(menu, "Quản lý Sản phẩm", "QUẢN LÝ SẢN PHẨM THỰC HÀNH", () => new FormProductManagement(practice));
         AddMenuButton(menu, "Đơn hàng", "ĐƠN HÀNG THỰC HÀNH", () => new FormPracticeOrders(practice));
         AddMenuButton(menu, "Báo cáo Doanh thu", "BÁO CÁO DOANH THU THỰC HÀNH", () => new FormQuickReport(practice));
-        AddMenuButton(menu, "Sáu bảng dữ liệu", "SÁU BẢNG DỮ LIỆU THỰC HÀNH", () => new FormPracticeTables(practice));
         panelSidebar.Controls.Add(menu);
         panelSidebar.Controls.Add(footer);
         panelSidebar.Controls.Add(logo);

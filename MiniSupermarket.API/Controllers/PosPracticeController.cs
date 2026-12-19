@@ -168,27 +168,4 @@ public sealed class PosPracticeController : ControllerBase
         }
     }
 
-    [HttpGet("tables")]
-    public IActionResult GetTables()
-    {
-        lock (Gate)
-        {
-            var details = Orders.SelectMany(o => o.Items.Select(i => new
-            {
-                o.OrderId, i.ProductId, i.ProductName, i.Quantity, i.UnitPrice
-            })).Select((line, index) => new
-            {
-                OrderDetailId = index + 1, line.OrderId, line.ProductId, line.ProductName, line.Quantity, line.UnitPrice
-            }).ToArray();
-            return Ok(new
-            {
-                Users = new[] { new { UserId = 1, FullName = "Nhân viên thực hành" } },
-                Categories,
-                Products,
-                Customers = new[] { new { CustomerId = 1, FullName = "Khách thực hành", MembershipRank = "Chuẩn" } },
-                Orders = Orders.Select(o => new { o.OrderId, o.OrderDate, o.UserId, o.CustomerId, o.TotalAmount }).ToArray(),
-                OrderDetails = details
-            });
-        }
-    }
 }
