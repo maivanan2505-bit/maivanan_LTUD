@@ -9,7 +9,20 @@
 **MSSV** 2124110336
 
 **Lớp** CCQ2111E
-**Nhánh** buoi3
+**Nhánh** buoi4
+
+## Buổi 4 — Khung giao diện Happy Mart
+
+`FormMainShell` là cửa sổ chính sau khi đăng nhập. Khung có thanh bên rộng 230 px, tiêu đề cao 60 px và vùng nội dung tự co giãn. Form con được nhúng bằng `TopLevel = false`, `FormBorderStyle = None` và `Dock = Fill`. Khi chuyển màn hình, form trước được đóng và giải phóng.
+
+Các màn hình hiện đã nhúng
+
+- `FormCategoryManagement` quản lý nhóm hàng.
+- `FormCustomerManagement` quản lý khách hàng.
+
+Nút đang chọn được tô màu và tiêu đề cập nhật theo màn hình. Nút Đăng xuất đóng bàn làm việc để quay lại cửa sổ đăng nhập.
+
+**Phạm vi hiện tại** Phần POS, sản phẩm, tài khoản, báo cáo và phân quyền theo vai trò của bài buổi 4 chưa hoàn thành. Chưa kiểm thử ba vai trò theo checklist.
 
 ## 1. Kiến trúc
 
@@ -32,7 +45,7 @@ Products liên kết Categories. Orders liên kết Users và Customers khi có 
 
 ## 3. Cấu hình và migration
 
-Chuỗi kết nối nằm trong `MiniSupermarket.API/appsettings.json`. Mặc định dùng SQL Server tại `localhost` với tài khoản Windows hiện tại. Nếu dùng SQL Express, đổi `Server=localhost` thành `Server=localhost\\SQLEXPRESS`.
+Chuỗi kết nối nằm trong `MiniSupermarket.API/appsettings.json`. Cấu hình hiện dùng SQL Express tại `localhost\\SQLEXPRESS` với tài khoản Windows hiện tại. Điều chỉnh tên máy chủ nếu dùng instance khác.
 
 Mở Package Manager Console trong Visual Studio, chọn project mặc định `MiniSupermarket.API`, rồi chạy:
 
@@ -77,7 +90,7 @@ dotnet run --project MiniSupermarket.WinForms
 
 Swagger có các thao tác xem, tìm kiếm, thêm, cập nhật và xóa nhóm hàng, khách hàng. Khi thêm nhóm hàng hoặc khách hàng, SQL Server tự sinh mã. Nhóm hàng đã có sản phẩm và khách hàng đã có hóa đơn được giữ lại để duy trì liên kết dữ liệu.
 
-WinForms mở cửa sổ đăng nhập, trang chủ và các cửa sổ quản lý riêng. Thao tác trong các cửa sổ gửi đến cùng API. Dùng nút Tải lại để xem dữ liệu mới. Sau khi thay đổi dữ liệu, dừng và chạy lại API, WinForms để kiểm tra dữ liệu vẫn còn trong SQL Server.
+WinForms mở cửa sổ đăng nhập và bàn làm việc với các màn hình quản lý được nhúng. Thao tác gửi đến cùng API. Dùng nút Tải lại để xem dữ liệu mới.
 
 API dùng truy vấn EF Core bất đồng bộ với `AsNoTracking`, `ToListAsync`, `FindAsync` và `SaveChangesAsync`.
 
