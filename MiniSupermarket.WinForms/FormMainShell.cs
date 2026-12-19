@@ -32,7 +32,7 @@ public sealed class FormMainShell : Form
         logout.FlatAppearance.BorderSize = 0;
         logout.Click += (_, _) =>
         {
-            if (MessageBox.Show("Bạn muốn đóng bàn làm việc và quay lại đăng nhập?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show(this, "Bạn muốn đóng bàn làm việc và quay lại đăng nhập?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 Close();
         };
         footer.Controls.Add(logout);

@@ -97,6 +97,14 @@ public class FormCategoryManagement : Form
         dgvCategories.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(231, 238, 247);
         dgvCategories.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(25, 55, 91);
         dgvCategories.EnableHeadersVisualStyles = false;
+        dgvCategories.AutoGenerateColumns = false;
+        foreach (var (property, headingText) in new[]
+        {
+            (nameof(CategoryDto.CategoryId), "Mã nhóm hàng"),
+            (nameof(CategoryDto.CategoryName), "Tên nhóm hàng"),
+            (nameof(CategoryDto.Description), "Mô tả")
+        })
+            dgvCategories.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = property, Name = property, HeaderText = headingText });
         dgvCategories.CellClick += dgvCategories_CellClick;
 
         var actions = new FlowLayoutPanel
@@ -288,7 +296,7 @@ public class FormCategoryManagement : Form
         try { await action(); }
         catch (Exception ex)
         {
-            MessageBox.Show($"Không thể hoàn thành thao tác. Hãy kiểm tra Web API đang chạy.\n\n{ex.Message}", "Lỗi kết nối", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, $"Không thể hoàn thành thao tác. Hãy kiểm tra Web API đang chạy.\n\n{ex.Message}", "Lỗi kết nối", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

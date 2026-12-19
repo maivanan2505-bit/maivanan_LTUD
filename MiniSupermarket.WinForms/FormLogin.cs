@@ -62,8 +62,11 @@ namespace MiniSupermarket.WinForms {
                         txtUser.ReadOnly = false;
                         txtPass.ReadOnly = false;
                         btnLogin.Text = "Đăng nhập hệ thống";
+                        Show();
+                        Activate();
                     };
-                    mainForm.Show(this);
+                    mainForm.Show();
+                    Hide();
                 } else {
                     MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }

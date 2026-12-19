@@ -108,6 +108,17 @@ public class FormCustomerManagement : Form
         dgvCustomers.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(231, 238, 247);
         dgvCustomers.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(25, 55, 91);
         dgvCustomers.EnableHeadersVisualStyles = false;
+        dgvCustomers.AutoGenerateColumns = false;
+        foreach (var (property, headingText) in new[]
+        {
+            (nameof(CustomerDto.CustomerId), "Mã khách"),
+            (nameof(CustomerDto.CustomerName), "Tên khách hàng"),
+            (nameof(CustomerDto.PhoneNumber), "Số điện thoại"),
+            (nameof(CustomerDto.Address), "Địa chỉ"),
+            (nameof(CustomerDto.RewardPoints), "Điểm tích lũy"),
+            (nameof(CustomerDto.MembershipRank), "Hạng thành viên")
+        })
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = property, Name = property, HeaderText = headingText });
         dgvCustomers.CellClick += dgvCustomers_CellClick;
 
         var actions = new FlowLayoutPanel
@@ -316,7 +327,7 @@ public class FormCustomerManagement : Form
         try { await action(); }
         catch (Exception ex)
         {
-            MessageBox.Show($"Không thể hoàn thành thao tác. Hãy kiểm tra Web API đang chạy.\n\n{ex.Message}", "Lỗi kết nối", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, $"Không thể hoàn thành thao tác. Hãy kiểm tra Web API đang chạy.\n\n{ex.Message}", "Lỗi kết nối", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
