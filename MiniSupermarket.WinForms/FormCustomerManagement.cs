@@ -33,6 +33,8 @@ public class FormCustomerManagement : Form
         InitializeComponent();
         btnOpenCategories.Visible = !embedded;
         Activated += FormCustomerManagement_Activated;
+        if (embedded)
+            Shown += async (_, _) => await LoadCustomersAsync();
     }
 
     private void InitializeComponent()
