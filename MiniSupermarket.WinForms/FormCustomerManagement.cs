@@ -120,6 +120,11 @@ public class FormCustomerManagement : Form
         })
             dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = property, Name = property, HeaderText = headingText });
         dgvCustomers.CellClick += dgvCustomers_CellClick;
+        dgvCustomers.SelectionChanged += (_, _) =>
+        {
+            if (dgvCustomers.CurrentRow?.DataBoundItem is CustomerDto customer)
+                ShowCustomer(customer);
+        };
 
         var actions = new FlowLayoutPanel
         {
@@ -209,13 +214,18 @@ public class FormCustomerManagement : Form
     private void dgvCustomers_CellClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0) return;
-        var row = dgvCustomers.Rows[e.RowIndex];
-        txtCustomerId.Text = row.Cells[nameof(CustomerDto.CustomerId)].Value?.ToString() ?? string.Empty;
-        txtCustomerName.Text = row.Cells[nameof(CustomerDto.CustomerName)].Value?.ToString() ?? string.Empty;
-        txtPhoneNumber.Text = row.Cells[nameof(CustomerDto.PhoneNumber)].Value?.ToString() ?? string.Empty;
-        txtAddress.Text = row.Cells[nameof(CustomerDto.Address)].Value?.ToString() ?? string.Empty;
-        txtRewardPoints.Text = row.Cells[nameof(CustomerDto.RewardPoints)].Value?.ToString() ?? "0";
-        var rank = row.Cells[nameof(CustomerDto.MembershipRank)].Value?.ToString() ?? "Chuẩn";
+        if (dgvCustomers.Rows[e.RowIndex].DataBoundItem is CustomerDto customer)
+            ShowCustomer(customer);
+    }
+
+    private void ShowCustomer(CustomerDto customer)
+    {
+        txtCustomerId.Text = customer.CustomerId.ToString();
+        txtCustomerName.Text = customer.CustomerName;
+        txtPhoneNumber.Text = customer.PhoneNumber;
+        txtAddress.Text = customer.Address ?? string.Empty;
+        txtRewardPoints.Text = customer.RewardPoints.ToString();
+        var rank = customer.MembershipRank;
         cboMembershipRank.SelectedItem = cboMembershipRank.Items.Contains(rank) ? rank : "Chuẩn";
     }
 
@@ -224,6 +234,7 @@ public class FormCustomerManagement : Form
     // POST /api/customers.
     private async void btnAdd_Click(object? sender, EventArgs e)
     {
+        if (!ValidateCustomerInputs()) return;
         await RunSafelyAsync(async () =>
         {
             var newCustomer = new
@@ -251,6 +262,7 @@ public class FormCustomerManagement : Form
             MessageBox.Show("Vui lòng chọn khách hàng cần sửa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
+        if (!ValidateCustomerInputs()) return;
 
         await RunSafelyAsync(async () =>
         {
@@ -313,12 +325,48 @@ public class FormCustomerManagement : Form
         });
     }
 
-    private int ReadPoints() => int.TryParse(txtRewardPoints.Text, out var points) ? Math.Max(points, 0) : 0;
+    private bool ValidateCustomerInputs()
+    {
+        bool Warn(Control field, string message)
+        {
+            MessageBox.Show(this, message, "Kiểm tra thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            field.Focus();
+            if (field is TextBox box) box.SelectAll();
+            return false;
+        }
+
+        var name = txtCustomerName.Text.Trim();
+        if (name.Length < 2 || name.Length > 100)
+            return Warn(txtCustomerName, "Nhập tên khách hàng từ 2 đến 100 ký tự.");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(txtPhoneNumber.Text.Trim(), @"^0[0-9]{9}$"))
+            return Warn(txtPhoneNumber, "Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng 0.");
+        if (txtAddress.Text.Trim().Length > 200)
+            return Warn(txtAddress, "Địa chỉ tối đa 200 ký tự.");
+        if (!int.TryParse(txtRewardPoints.Text, out var points) || points < 0 || points > 1000000)
+            return Warn(txtRewardPoints, "Điểm tích lũy phải là số nguyên từ 0 đến 1.000.000.");
+        return true;
+    }
+
+    private int ReadPoints() => int.TryParse(txtRewardPoints.Text, out var points) ? points : 0;
 
     private static async Task EnsureSuccessAsync(HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode) return;
         var detail = await response.Content.ReadAsStringAsync();
+        try
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(detail);
+            if (json.RootElement.TryGetProperty("errors", out var errors) && errors.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                var messages = errors.EnumerateObject()
+                    .Where(p => p.Value.ValueKind == System.Text.Json.JsonValueKind.Array)
+                    .SelectMany(p => p.Value.EnumerateArray().Select(v => v.GetString()))
+                    .Where(m => !string.IsNullOrWhiteSpace(m)).ToArray();
+                if (messages.Length > 0)
+                    throw new InvalidOperationException(string.Join(Environment.NewLine, messages));
+            }
+        }
+        catch (System.Text.Json.JsonException) { }
         throw new InvalidOperationException($"Máy chủ trả về {(int)response.StatusCode}: {detail}");
     }
 
