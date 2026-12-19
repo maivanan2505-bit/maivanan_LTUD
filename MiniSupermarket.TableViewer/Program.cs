@@ -16,7 +16,10 @@ internal static class Program
 
 internal sealed class TableViewerForm : Form
 {
-    private readonly TabControl tabs = new() { Dock = DockStyle.Fill };
+    private readonly TableLayoutPanel tablesLayout = new()
+    {
+        Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 3, Padding = new Padding(8)
+    };
     private readonly Dictionary<string, DataGridView> grids = new();
     private readonly Label status = new() { AutoSize = true, Padding = new Padding(12, 9, 0, 0) };
     private readonly Button refresh = new() { Text = "Tải lại dữ liệu", AutoSize = true };
@@ -33,26 +36,39 @@ internal sealed class TableViewerForm : Form
     public TableViewerForm()
     {
         Text = "Happy Mart | Xem 6 bảng SQL Server";
-        Size = new Size(1150, 700);
+        Size = new Size(1400, 900);
+        WindowState = FormWindowState.Maximized;
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 10);
         var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(8) };
         toolbar.Controls.Add(refresh);
         toolbar.Controls.Add(status);
+        for (var column = 0; column < 2; column++)
+            tablesLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        for (var row = 0; row < 3; row++)
+            tablesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / 3));
+        var index = 0;
         foreach (var name in queries.Keys)
         {
-            var page = new TabPage(name);
+            var section = new Panel { Dock = DockStyle.Fill, Padding = new Padding(4) };
+            var heading = new Label
+            {
+                Text = name, Dock = DockStyle.Top, Height = 27,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold)
+            };
             var grid = new DataGridView
             {
                 Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+                AllowUserToDeleteRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 BackgroundColor = Color.White, RowHeadersVisible = false
             };
             grids.Add(name, grid);
-            page.Controls.Add(grid);
-            tabs.TabPages.Add(page);
+            section.Controls.Add(grid);
+            section.Controls.Add(heading);
+            tablesLayout.Controls.Add(section, index % 2, index / 2);
+            index++;
         }
-        Controls.Add(tabs);
+        Controls.Add(tablesLayout);
         Controls.Add(toolbar);
         refresh.Click += async (_, _) => await LoadTables();
         Shown += async (_, _) => await LoadTables();

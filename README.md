@@ -118,7 +118,7 @@ API dùng truy vấn EF Core bất đồng bộ với `AsNoTracking`, `ToListAsy
 
 Mở `Mini-SuperMarket-hotensinhvien.sln`. Trong Solution Explorer, nhấp phải `MiniSupermarket.TableViewer` và chọn **Set as Startup Project**, sau đó nhấn F5.
 
-Cửa sổ hiển thị sáu tab Users, Categories, Products, Customers, Orders và OrderDetails. Chọn tab để xem các dòng dữ liệu, bấm **Tải lại dữ liệu** để đọc lại từ SQL Server. Cửa sổ chỉ đọc. Bảng Users không hiển thị mật khẩu.
+Cửa sổ hiển thị đồng thời sáu bảng Users, Categories, Products, Customers, Orders và OrderDetails. Cuộn trong từng bảng để xem các dòng, bấm **Tải lại dữ liệu** để đọc lại từ SQL Server. Cửa sổ chỉ đọc. Bảng Users không hiển thị mật khẩu.
 
 Ứng dụng đọc kết nối hiện có trong `MiniSupermarket.API/appsettings.json`. SQL Server và cơ sở dữ liệu trong cấu hình phải đang hoạt động. Nếu không tải được, cửa sổ sẽ báo lỗi kết nối.
 
