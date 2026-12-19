@@ -34,10 +34,7 @@ public sealed class FormQuickReport : Form
             best.Text = report.BestSeller ?? "Chưa có";
         });
         run.Click += async (_, _) => await LoadReport();
-        if (business is not BusinessPreview)
-            Shown += async (_, _) => await LoadReport();
-        else
-            best.Text = "Chưa có dữ liệu";
+        Shown += async (_, _) => await LoadReport();
     }
 
     private static Panel Card(string heading, Label value, Color color)

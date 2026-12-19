@@ -93,7 +93,7 @@ public sealed class FormPOS : Form
             }
             finally { checkingOut = false; }
             cart.Clear(); cash.Clear(); phone.Clear(); customer.Text = "Khách vãng lai"; RefreshCart();
-            MessageBox.Show(this, "Đã tính hóa đơn thực hành. Không phát sinh thanh toán.", "Happy Mart");
+            MessageBox.Show(this, "Đã tạo đơn hàng thực hành. Không phát sinh thanh toán thật.", "Happy Mart");
         });
         checkout.Click += async (_, _) => await Pay();
         KeyDown += async (_, e) => { if (e.KeyCode == Keys.F9) { e.SuppressKeyPress = true; await Pay(); } };
