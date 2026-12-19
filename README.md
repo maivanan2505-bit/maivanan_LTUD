@@ -28,7 +28,7 @@ Các lớp giao diện nghiệp vụ bổ sung
 - `FormProductManagement` có bộ lọc, danh sách và biểu mẫu sản phẩm.
 - `FormQuickReport` có chọn ngày và ba thẻ tổng hợp.
 
-Menu **Xem trước giao diện** mở được POS, sản phẩm và báo cáo. Ba màn hình này dùng hợp đồng `IHappyMartBusiness` và hiện chỉ xem bố cục, chưa kết nối API hay thực hiện giao dịch. Chức năng quản trị tài khoản và phân quyền theo vai trò chưa hoàn thành. Chưa kiểm thử ba vai trò theo checklist.
+**Phạm vi hiện tại** Ba giao diện nghiệp vụ dùng hợp đồng `IHappyMartBusiness` và chưa được nối với API hoặc menu chính. Chức năng quản trị tài khoản và phân quyền theo vai trò chưa hoàn thành. Chưa kiểm thử ba vai trò theo checklist.
 
 ## 1. Kiến trúc
 
