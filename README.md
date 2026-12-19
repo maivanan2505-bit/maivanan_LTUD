@@ -30,6 +30,8 @@ Các lớp giao diện nghiệp vụ bổ sung
 
 Menu mở được POS, sản phẩm và báo cáo. Ba màn hình này dùng hợp đồng `IHappyMartBusiness` và hiện chỉ xem bố cục, chưa kết nối API hay thực hiện giao dịch. Chức năng quản trị tài khoản và phân quyền theo vai trò chưa hoàn thành. Chưa kiểm thử ba vai trò theo checklist.
 
+`SalesService` chứa nghiệp vụ lưu hóa đơn và trừ tồn kho trong cùng giao dịch SQL. POS có nút tăng, giảm và bỏ dòng giỏ hàng. Dịch vụ bán hàng chưa được nối vào API và WinForms, nên chưa thể thanh toán thật từ giao diện.
+
 ## 1. Kiến trúc
 
 Solution `Mini-SuperMarket-hotensinhvien.sln` gồm Web API ASP.NET Core .NET 8 và WinForms .NET 8. Swagger và WinForms cùng gọi API tại `https://localhost:7123`. API sử dụng Entity Framework Core Code First để lưu dữ liệu trong SQL Server.

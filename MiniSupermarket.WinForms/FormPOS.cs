@@ -11,6 +11,7 @@ public sealed class FormPOS : Form
     private readonly Label customer = new() { Text = "Khách vãng lai", AutoSize = true };
     private readonly Label total = new() { Text = "0 đ", AutoSize = true, Font = new Font("Segoe UI", 22, FontStyle.Bold), ForeColor = Color.DarkGreen };
     private readonly Label change = new() { Text = "0 đ", AutoSize = true };
+    private bool checkingOut;
 
     public FormPOS(IHappyMartBusiness business)
     {
@@ -22,7 +23,33 @@ public sealed class FormPOS : Form
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
         var left = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 12, 0) };
-        left.Controls.Add(grid); left.Controls.Add(barcode);
+        var cartActions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 50 };
+        var increase = BusinessUi.Button("+ 1", Color.SeaGreen);
+        var decrease = BusinessUi.Button("− 1", Color.SteelBlue);
+        var remove = BusinessUi.Button("Bỏ dòng", Color.Firebrick);
+        cartActions.Controls.AddRange([increase, decrease, remove]);
+        left.Controls.Add(grid); left.Controls.Add(barcode); left.Controls.Add(cartActions);
+        grid.AutoGenerateColumns = false;
+        foreach (var (property, heading) in new[]
+        {
+            (nameof(CartLine.ProductId), "Mã SP"), (nameof(CartLine.ProductName), "Tên sản phẩm"),
+            (nameof(CartLine.UnitPrice), "Đơn giá"), (nameof(CartLine.Quantity), "SL"),
+            (nameof(CartLine.TotalPrice), "Thành tiền")
+        })
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = property, DataPropertyName = property, HeaderText = heading });
+        increase.Click += (_, _) => {
+            if (grid.CurrentRow?.DataBoundItem is not CartLine line) return;
+            if (line.Quantity >= line.MaxQuantity) { MessageBox.Show(this, "Không đủ tồn kho."); return; }
+            line.Quantity++; RefreshCart();
+        };
+        decrease.Click += (_, _) => {
+            if (grid.CurrentRow?.DataBoundItem is not CartLine line) return;
+            if (line.Quantity > 1) line.Quantity--; else cart.Remove(line);
+            RefreshCart();
+        };
+        remove.Click += (_, _) => {
+            if (grid.CurrentRow?.DataBoundItem is CartLine line) { cart.Remove(line); RefreshCart(); }
+        };
         layout.Controls.Add(left, 0, 0);
         var right = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(12), BackColor = Color.White, AutoScroll = true };
         var lookup = BusinessUi.Button("Tra khách hàng", Color.SteelBlue);
@@ -42,7 +69,7 @@ public sealed class FormPOS : Form
                 var p = await business.FindProductAsync(code) ?? throw new InvalidOperationException("Không tìm thấy sản phẩm.");
                 var line = cart.FirstOrDefault(x => x.ProductId == p.ProductId);
                 if ((line?.Quantity ?? 0) >= p.StockQuantity) throw new InvalidOperationException("Không đủ tồn kho.");
-                if (line is null) cart.Add(new CartLine { ProductId = p.ProductId, ProductName = p.ProductName, UnitPrice = p.Price, Quantity = 1 });
+                if (line is null) cart.Add(new CartLine { ProductId = p.ProductId, ProductName = p.ProductName, UnitPrice = p.Price, Quantity = 1, MaxQuantity = p.StockQuantity });
                 else line.Quantity++;
                 barcode.Clear(); RefreshCart();
             });
@@ -54,11 +81,17 @@ public sealed class FormPOS : Form
         cash.TextChanged += (_, _) => CalculateChange();
         clear.Click += (_, _) => { cart.Clear(); RefreshCart(); };
         async Task Pay() => await BusinessUi.RunAsync(this, async () => {
+            if (checkingOut) return;
             if (cart.Count == 0) throw new InvalidOperationException("Giỏ hàng đang trống.");
             if (!decimal.TryParse(cash.Text, out var received) || received < cart.Sum(x => x.TotalPrice))
                 throw new InvalidOperationException("Tiền khách đưa chưa đủ.");
-            await business.CheckoutAsync(new CheckoutInput(string.IsNullOrWhiteSpace(phone.Text) ? null : phone.Text.Trim(),
-                cart.Select(x => new CheckoutLine(x.ProductId, x.Quantity, x.UnitPrice)).ToList()));
+            checkingOut = true;
+            try
+            {
+                await business.CheckoutAsync(new CheckoutInput(string.IsNullOrWhiteSpace(phone.Text) ? null : phone.Text.Trim(),
+                    cart.Select(x => new CheckoutLine(x.ProductId, x.Quantity, x.UnitPrice)).ToList()));
+            }
+            finally { checkingOut = false; }
             cart.Clear(); cash.Clear(); phone.Clear(); customer.Text = "Khách vãng lai"; RefreshCart();
             MessageBox.Show(this, "Thanh toán thành công.", "Happy Mart");
         });
@@ -88,6 +121,7 @@ public sealed class FormPOS : Form
         public string ProductName { get; set; } = "";
         public decimal UnitPrice { get; set; }
         public int Quantity { get; set; }
+        public int MaxQuantity { get; set; }
         public decimal TotalPrice => UnitPrice * Quantity;
     }
 }
