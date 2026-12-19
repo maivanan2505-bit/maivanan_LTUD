@@ -88,3 +88,9 @@ API dùng truy vấn EF Core bất đồng bộ với `AsNoTracking`, `ToListAsy
 - `MiniSupermarket.API/Migrations` chứa migration và model snapshot.
 - `MiniSupermarket.API/Controllers` chứa các API hiện có.
 - `MiniSupermarket.WinForms` chứa các cửa sổ và mã gọi API.
+
+## 7. Tác giả
+
+* **Họ tên sinh viên:** Mai Văn An
+* **Mã sinh viên:** 2124110336
+* **Lớp học phần:** CCQ2111E
