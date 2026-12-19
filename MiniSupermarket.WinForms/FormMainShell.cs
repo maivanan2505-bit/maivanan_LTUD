@@ -43,6 +43,10 @@ public sealed class FormMainShell : Form
         btnCustomer.Click += (_, _) => OpenChildForm(new FormCustomerManagement(true), "QUẢN LÝ KHÁCH HÀNG", btnCustomer);
         menu.Controls.Add(btnCategory);
         menu.Controls.Add(btnCustomer);
+        var preview = new BusinessPreview();
+        AddPreviewButton(menu, "Bán hàng (POS)", "XEM TRƯỚC BÀN POS", () => new FormPOS(preview));
+        AddPreviewButton(menu, "Quản lý Sản phẩm", "XEM TRƯỚC SẢN PHẨM", () => new FormProductManagement(preview));
+        AddPreviewButton(menu, "Báo cáo Doanh thu", "XEM TRƯỚC BÁO CÁO", () => new FormQuickReport(preview));
         panelSidebar.Controls.Add(menu);
         panelSidebar.Controls.Add(footer);
         panelSidebar.Controls.Add(logo);
@@ -73,12 +77,21 @@ public sealed class FormMainShell : Form
         button.Cursor = Cursors.Hand;
     }
 
+    private void AddPreviewButton(FlowLayoutPanel menu, string text, string title, Func<Form> create)
+    {
+        var button = new Button();
+        ConfigureButton(button, text);
+        button.Click += (_, _) => OpenChildForm(create(), title, button);
+        menu.Controls.Add(button);
+    }
+
     private void OpenChildForm(Form childForm, string title, Button activeButton)
     {
         activeForm?.Close();
         activeForm?.Dispose();
         panelMainContent.Controls.Clear();
-        btnCategory.BackColor = btnCustomer.BackColor = Color.FromArgb(24, 30, 48);
+        foreach (var button in panelSidebar.Controls.OfType<FlowLayoutPanel>().SelectMany(menu => menu.Controls.OfType<Button>()))
+            button.BackColor = Color.FromArgb(24, 30, 48);
         activeButton.BackColor = Color.FromArgb(41, 100, 180);
         activeForm = childForm;
         childForm.TopLevel = false;
