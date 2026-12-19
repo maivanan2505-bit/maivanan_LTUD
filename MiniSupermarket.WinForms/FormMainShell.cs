@@ -44,7 +44,7 @@ public sealed class FormMainShell : Form
         menu.Controls.Add(btnCategory);
         menu.Controls.Add(btnCustomer);
         var preview = new BusinessPreview();
-        AddPreviewButton(menu, "Bán hàng (POS)", "XEM TRƯỚC BÀN POS", () => new FormPOS(preview));
+        AddPreviewButton(menu, "Bán hàng (POS)", "BÁN HÀNG THỰC HÀNH (API)", () => new FormPOS(new PosPracticeClient()));
         AddPreviewButton(menu, "Quản lý Sản phẩm", "XEM TRƯỚC SẢN PHẨM", () => new FormProductManagement(preview));
         AddPreviewButton(menu, "Báo cáo Doanh thu", "XEM TRƯỚC BÁO CÁO", () => new FormQuickReport(preview));
         panelSidebar.Controls.Add(menu);

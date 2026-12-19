@@ -2,18 +2,18 @@ namespace MiniSupermarket.WinForms;
 
 public sealed class FormPOS : Form
 {
-    private readonly IHappyMartBusiness business;
+    private readonly IPosBusiness business;
     private readonly List<CartLine> cart = new();
     private readonly DataGridView grid = BusinessUi.Grid();
-    private readonly TextBox barcode = new() { PlaceholderText = "Quét mã vạch rồi nhấn Enter", Dock = DockStyle.Top };
-    private readonly TextBox phone = new() { PlaceholderText = "Số điện thoại khách hàng", Width = 230 };
+    private readonly TextBox barcode = new() { PlaceholderText = "Nhập HM00001 đến HM00005 rồi nhấn Enter", Dock = DockStyle.Top };
+    private readonly TextBox phone = new() { PlaceholderText = "Khách mẫu: 0000000000", Width = 230 };
     private readonly TextBox cash = new() { PlaceholderText = "Tiền khách đưa", Width = 230 };
     private readonly Label customer = new() { Text = "Khách vãng lai", AutoSize = true };
     private readonly Label total = new() { Text = "0 đ", AutoSize = true, Font = new Font("Segoe UI", 22, FontStyle.Bold), ForeColor = Color.DarkGreen };
     private readonly Label change = new() { Text = "0 đ", AutoSize = true };
     private bool checkingOut;
 
-    public FormPOS(IHappyMartBusiness business)
+    public FormPOS(IPosBusiness business)
     {
         this.business = business;
         Text = "Bán hàng POS";
@@ -53,7 +53,7 @@ public sealed class FormPOS : Form
         layout.Controls.Add(left, 0, 0);
         var right = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(12), BackColor = Color.White, AutoScroll = true };
         var lookup = BusinessUi.Button("Tra khách hàng", Color.SteelBlue);
-        var checkout = BusinessUi.Button("THANH TOÁN (F9)", Color.DarkGreen);
+        var checkout = BusinessUi.Button("TÍNH HÓA ĐƠN (F9)", Color.DarkGreen);
         var clear = BusinessUi.Button("HỦY GIỎ HÀNG", Color.Firebrick);
         right.Controls.AddRange([new Label { Text = "Khách hàng", AutoSize = true }, phone, lookup, customer,
             new Label { Text = "Tổng tiền", AutoSize = true, Margin = new Padding(3, 20, 3, 3) }, total,
@@ -93,7 +93,7 @@ public sealed class FormPOS : Form
             }
             finally { checkingOut = false; }
             cart.Clear(); cash.Clear(); phone.Clear(); customer.Text = "Khách vãng lai"; RefreshCart();
-            MessageBox.Show(this, "Thanh toán thành công.", "Happy Mart");
+            MessageBox.Show(this, "Đã tính hóa đơn thực hành. Không phát sinh thanh toán.", "Happy Mart");
         });
         checkout.Click += async (_, _) => await Pay();
         KeyDown += async (_, e) => { if (e.KeyCode == Keys.F9) { e.SuppressKeyPress = true; await Pay(); } };

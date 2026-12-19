@@ -8,15 +8,19 @@ public record CheckoutInput(string? CustomerPhone, IReadOnlyList<CheckoutLine> I
 public record CustomerLookup(string FullName, string? MembershipRank);
 public record RevenueSummary(int TotalOrders, decimal TotalRevenue, string? BestSeller);
 
-public interface IHappyMartBusiness
+public interface IPosBusiness
+{
+    Task<ProductRow?> FindProductAsync(string barcode);
+    Task<CustomerLookup?> FindCustomerAsync(string phone);
+    Task CheckoutAsync(CheckoutInput order);
+}
+
+public interface IHappyMartBusiness : IPosBusiness
 {
     Task<IReadOnlyList<CategoryOption>> GetCategoriesAsync();
     Task<IReadOnlyList<ProductRow>> GetProductsAsync(string? barcode, int? categoryId);
-    Task<ProductRow?> FindProductAsync(string barcode);
     Task SaveProductAsync(int? id, ProductInput product);
     Task DeleteProductAsync(int id);
-    Task<CustomerLookup?> FindCustomerAsync(string phone);
-    Task CheckoutAsync(CheckoutInput order);
     Task<RevenueSummary> GetRevenueAsync(DateTime date);
 }
 

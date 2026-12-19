@@ -28,7 +28,9 @@ Các lớp giao diện nghiệp vụ bổ sung
 - `FormProductManagement` có bộ lọc, danh sách và biểu mẫu sản phẩm.
 - `FormQuickReport` có chọn ngày và ba thẻ tổng hợp.
 
-Menu mở được POS, sản phẩm và báo cáo. Ba màn hình này dùng hợp đồng `IHappyMartBusiness` và hiện chỉ xem bố cục, chưa kết nối API hay thực hiện giao dịch. Chức năng quản trị tài khoản và phân quyền theo vai trò chưa hoàn thành. Chưa kiểm thử ba vai trò theo checklist.
+Menu mở được POS, sản phẩm và báo cáo. POS gọi API thực hành `/api/pos-practice` để tra mã vạch và tính hóa đơn. Nhập `HM00001` đến `HM00005` rồi nhấn Enter. Số khách mẫu là `0000000000`. Nhập tiền khách đưa và nhấn F9 để xem kết quả tính tiền.
+
+Danh mục thực hành nằm trong API. API không thu tiền, lưu hóa đơn hay trừ tồn kho. Màn hình sản phẩm và báo cáo vẫn chỉ xem bố cục. Chức năng quản trị tài khoản và phân quyền theo vai trò chưa hoàn thành.
 
 `SalesService` chứa nghiệp vụ lưu hóa đơn và trừ tồn kho trong cùng giao dịch SQL. POS có nút tăng, giảm và bỏ dòng giỏ hàng. Dịch vụ bán hàng chưa được nối vào API và WinForms, nên chưa thể thanh toán thật từ giao diện.
 
