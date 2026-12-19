@@ -22,7 +22,13 @@ Các màn hình hiện đã nhúng
 
 Nút đang chọn được tô màu và tiêu đề cập nhật theo màn hình. Nút Đăng xuất đóng bàn làm việc để quay lại cửa sổ đăng nhập.
 
-**Phạm vi hiện tại** Phần POS, sản phẩm, tài khoản, báo cáo và phân quyền theo vai trò của bài buổi 4 chưa hoàn thành. Chưa kiểm thử ba vai trò theo checklist.
+Các lớp giao diện nghiệp vụ bổ sung
+
+- `FormPOS` có giỏ hàng, tra mã vạch, khách hàng, tính tiền thừa và phím F9.
+- `FormProductManagement` có bộ lọc, danh sách và biểu mẫu sản phẩm.
+- `FormQuickReport` có chọn ngày và ba thẻ tổng hợp.
+
+**Phạm vi hiện tại** Ba giao diện nghiệp vụ dùng hợp đồng `IHappyMartBusiness` và chưa được nối với API hoặc menu chính. Chức năng quản trị tài khoản và phân quyền theo vai trò chưa hoàn thành. Chưa kiểm thử ba vai trò theo checklist.
 
 ## 1. Kiến trúc
 
