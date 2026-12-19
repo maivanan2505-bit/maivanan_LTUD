@@ -4,7 +4,7 @@ public sealed class FormHome : Form
 {
     public FormHome()
     {
-        Text = "Trang chủ | MiniSupermarket";
+        Text = "Trang chủ | Happy Mart";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(760, 480);
         Size = new Size(900, 560);
@@ -24,7 +24,7 @@ public sealed class FormHome : Form
 
         var title = new Label
         {
-            Text = $"TRANG CHỦ\nXin chào! Chọn chức năng cần mở.  Quyền: {SessionManager.CurrentRole}",
+            Text = $"HAPPY MART\nTrang chủ POS và quản lý kho. Quyền: {SessionManager.CurrentRole}",
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
             Font = new Font("Segoe UI", 17F, FontStyle.Bold),
