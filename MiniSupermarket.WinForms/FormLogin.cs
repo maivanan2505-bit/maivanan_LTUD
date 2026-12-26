@@ -9,6 +9,7 @@ namespace MiniSupermarket.WinForms {
         private readonly TextBox txtUser = new();
         private readonly TextBox txtPass = new();
         private readonly Button btnLogin = new();
+        private bool loginInProgress;
 
         public FormLogin() { InitializeComponent(); }
 
@@ -37,12 +38,18 @@ namespace MiniSupermarket.WinForms {
         }
 
         private async void btnLogin_Click(object? sender, EventArgs e) {
+            if (loginInProgress) return;
             string username = txtUser.Text.Trim();
             string password = txtPass.Text.Trim();
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password)) {
                 MessageBox.Show("Vui lòng nhập đầy đủ tài khoản và mật khẩu!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            loginInProgress = true;
+            btnLogin.Enabled = false;
+            txtUser.ReadOnly = true;
+            txtPass.ReadOnly = true;
+            var shellOpened = false;
             try {
                 var loginData = new { Username = username, Password = password };
                 var response = await _client.PostAsJsonAsync("auth/login", loginData);
@@ -50,7 +57,14 @@ namespace MiniSupermarket.WinForms {
                     var jsonString = await response.Content.ReadAsStringAsync();
                     using var doc = JsonDocument.Parse(jsonString);
                     SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
-                    SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
+                    SessionManager.CurrentRole = (doc.RootElement.GetProperty("role").GetString() ?? string.Empty).Trim() switch {
+                        var r when r.Equals("Admin", StringComparison.OrdinalIgnoreCase) => "Admin",
+                        var r when r.Equals("Cashier", StringComparison.OrdinalIgnoreCase) => "Cashier",
+                        var r when r.Equals("Warehouse", StringComparison.OrdinalIgnoreCase) => "Warehouse",
+                        _ => string.Empty
+                    };
+                    if (SessionManager.CurrentRole.Length == 0 || SessionManager.JwtToken.Length == 0)
+                        throw new InvalidOperationException("API trả về phiên đăng nhập không hợp lệ.");
                     SessionManager.CurrentUsername = doc.RootElement.GetProperty("username").GetString() ?? username;
                     var roleName = SessionManager.CurrentRole switch { "Admin" => "Quản trị viên", "Cashier" => "Thu ngân", "Warehouse" => "Thủ kho", _ => "Chưa cấp quyền" };
                     MessageBox.Show($"Đăng nhập thành công với quyền: {roleName}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -61,6 +75,7 @@ namespace MiniSupermarket.WinForms {
                     btnLogin.Text = "Đã đăng nhập";
                     mainForm.FormClosed += (_, _) => {
                         SessionManager.Clear();
+                        loginInProgress = false;
                         txtPass.Clear();
                         btnLogin.Enabled = true;
                         txtUser.ReadOnly = false;
@@ -70,12 +85,22 @@ namespace MiniSupermarket.WinForms {
                         Activate();
                     };
                     mainForm.Show();
+                    shellOpened = true;
                     Hide();
                 } else {
                     MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             } catch (Exception ex) {
                 MessageBox.Show("Lỗi kết nối đến Server: " + ex.Message, "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            } finally {
+                if (!shellOpened) {
+                    SessionManager.Clear();
+                    loginInProgress = false;
+                    btnLogin.Enabled = true;
+                    txtUser.ReadOnly = false;
+                    txtPass.ReadOnly = false;
+                    btnLogin.Text = "Đăng nhập hệ thống";
+                }
             }
         }
     }

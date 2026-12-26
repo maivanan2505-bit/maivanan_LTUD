@@ -28,7 +28,6 @@ public sealed class FormMainShell : Form
             if (MessageBox.Show(this, "Bạn có chắc chắn muốn đăng xuất phiên làm việc?", "Xác nhận",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                SessionManager.Clear();
                 Close();
             }
         };
@@ -67,7 +66,6 @@ public sealed class FormMainShell : Form
             if (initial is null) { MessageBox.Show(this, "Tài khoản chưa được cấp quyền hợp lệ."); Close(); }
             else initial.PerformClick();
         };
-        FormClosed += (_, _) => SessionManager.Clear();
     }
 
     private Button AddMenu(string text, string title, string[] roles, Func<Form> create)
