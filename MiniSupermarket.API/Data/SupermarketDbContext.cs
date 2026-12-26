@@ -31,8 +31,8 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
             .HasForeignKey(d => d.OrderId).OnDelete(DeleteBehavior.Cascade);
 
         string[] categories = ["Bánh kẹo & Đồ ăn vặt", "Nước giải khát & Trà", "Sữa & Sản phẩm từ sữa",
-            "Mì gói & Thực phẩm ăn liền", "Gia vị & Dầu ăn", "Gạo & Ngũ cốc", "Rau củ", "Trái cây",
-            "Thịt tươi", "Hải sản", "Đồ đông lạnh", "Chăm sóc cá nhân", "Vệ sinh nhà cửa",
+            "Mì gói & Thực phẩm ăn liền", "Gia vị & Dầu ăn", "Gạo & Ngũ cốc", "Snack đóng gói", "Trái cây sấy",
+            "Thực phẩm đóng hộp", "Cà phê & Ca cao", "Thực phẩm chế biến sẵn", "Chăm sóc cá nhân", "Vệ sinh nhà cửa",
             "Đồ dùng gia đình", "Văn phòng phẩm"];
         modelBuilder.Entity<Category>().HasData(categories.Select((name, i) => new Category
         {
@@ -40,8 +40,8 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
         }));
 
         string[] products = ["Bánh quy bơ", "Trà xanh chai", "Sữa tươi 1L", "Mì vị bò", "Dầu ăn 1L",
-            "Gạo thơm 5kg", "Cà rốt 1kg", "Táo đỏ 1kg", "Thịt heo 1kg", "Tôm sú 500g",
-            "Há cảo 500g", "Dầu gội 650ml", "Nước rửa chén 750ml", "Hộp đựng thực phẩm", "Bút bi xanh"];
+            "Gạo thơm 5kg", "Khoai tây chiên 52g", "Táo sấy 100g", "Thịt hộp 200g", "Cà phê hòa tan 20 gói",
+            "Xúc xích tiệt trùng 200g", "Dầu gội 650ml", "Nước rửa chén 750ml", "Hộp đựng thực phẩm", "Bút bi xanh"];
         modelBuilder.Entity<Product>().HasData(products.Select((name, i) => new Product
         {
             ProductId = i + 1, Barcode = $"HM{ i + 1:D5}", ProductName = name,
