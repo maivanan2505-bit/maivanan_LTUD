@@ -43,6 +43,8 @@ public sealed class FormProductManagement : Form
         var add = BusinessUi.Button("Thêm", Color.SeaGreen);
         var update = BusinessUi.Button("Cập nhật", Color.SteelBlue);
         var delete = BusinessUi.Button("Xóa", Color.Firebrick);
+        var canManage = SessionManager.CurrentRole == "Admin";
+        add.Enabled = update.Enabled = delete.Enabled = canManage;
         void Clear() { selectedId = null; idLabel.Text = "Mã sản phẩm: Mới"; barcode.Clear(); name.Clear(); price.Value = 0; stock.Value = 0; }
         fresh.Click += (_, _) => Clear();
         ProductInput Input()

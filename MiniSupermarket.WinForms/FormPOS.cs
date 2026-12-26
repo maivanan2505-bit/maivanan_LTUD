@@ -5,8 +5,8 @@ public sealed class FormPOS : Form
     private readonly IPosBusiness business;
     private readonly List<CartLine> cart = new();
     private readonly DataGridView grid = BusinessUi.Grid();
-    private readonly TextBox barcode = new() { PlaceholderText = "Nhập HM00001 đến HM00005 rồi nhấn Enter", Dock = DockStyle.Top };
-    private readonly TextBox phone = new() { PlaceholderText = "Khách mẫu: 0000000000", Width = 230 };
+    private readonly TextBox barcode = new() { PlaceholderText = "Nhập mã vạch rồi nhấn Enter", Dock = DockStyle.Top };
+    private readonly TextBox phone = new() { PlaceholderText = "Số điện thoại khách hàng", Width = 230 };
     private readonly TextBox cash = new() { PlaceholderText = "Tiền khách đưa", Width = 230 };
     private readonly Label customer = new() { Text = "Khách vãng lai", AutoSize = true };
     private readonly Label total = new() { Text = "0 đ", AutoSize = true, Font = new Font("Segoe UI", 22, FontStyle.Bold), ForeColor = Color.DarkGreen };
@@ -93,7 +93,7 @@ public sealed class FormPOS : Form
             }
             finally { checkingOut = false; }
             cart.Clear(); cash.Clear(); phone.Clear(); customer.Text = "Khách vãng lai"; RefreshCart();
-            MessageBox.Show(this, "Đã tạo đơn hàng thực hành. Không phát sinh thanh toán thật.", "Happy Mart");
+            MessageBox.Show(this, "Đã lưu đơn hàng và cập nhật tồn kho.", "Happy Mart");
         });
         checkout.Click += async (_, _) => await Pay();
         KeyDown += async (_, e) => { if (e.KeyCode == Keys.F9) { e.SuppressKeyPress = true; await Pay(); } };

@@ -116,6 +116,10 @@ API dùng truy vấn EF Core bất đồng bộ với `AsNoTracking`, `ToListAsy
 
 ## 7. Xem 6 bảng trong Visual Studio
 
+WinForms dùng API đọc và ghi SQL Server cho nhóm hàng, khách hàng, sản phẩm và đơn hàng. Mục đơn hàng hiển thị chi tiết từ OrderDetails. Admin có thể xem danh sách nhân viên từ Users. POS lưu hóa đơn và trừ tồn kho trong cùng giao dịch SQL khi xác nhận tính hóa đơn. Không tích hợp thanh toán thật.
+
+Các đường dẫn đọc dữ liệu gồm `/api/users`, `/api/categories`, `/api/products`, `/api/customers`, `/api/orders` và `/api/order-details`. API yêu cầu JWT. Users chỉ dành cho Admin. API sản phẩm chỉ cho Admin thêm, sửa, xóa.
+
 Mở `Mini-SuperMarket-hotensinhvien.sln`. Trong Solution Explorer, nhấp phải `MiniSupermarket.TableViewer` và chọn **Set as Startup Project**, sau đó nhấn F5.
 
 Cửa sổ hiển thị đồng thời sáu bảng Users, Categories, Products, Customers, Orders và OrderDetails. Cuộn trong từng bảng để xem các dòng, bấm **Tải lại dữ liệu** để đọc lại từ SQL Server. Cửa sổ chỉ đọc. Bảng Users không hiển thị mật khẩu.

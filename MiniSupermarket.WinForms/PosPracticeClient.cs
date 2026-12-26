@@ -1,82 +1,87 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms;
 
-public record PracticeOrderLine(int ProductId, string ProductName, int Quantity, decimal UnitPrice);
-public record PracticeOrderRow(int OrderId, DateTime OrderDate, decimal TotalAmount, IReadOnlyList<PracticeOrderLine> Items);
+public record PracticeOrderLine(int OrderDetailId, int ProductId, string ProductName, int Quantity, decimal UnitPrice);
+public record PracticeOrderRow(int OrderId, DateTime OrderDate, int UserId, string? EmployeeName,
+    int? CustomerId, string? CustomerName, decimal TotalAmount, IReadOnlyList<PracticeOrderLine> Details);
+public record EmployeeRow(int UserId, string EmployeeCode, string FullName, string Position);
 
+// Tất cả dữ liệu lấy từ API dùng EF Core và SQL Server.
 internal sealed class PosPracticeClient : IHappyMartBusiness
 {
-    private static readonly HttpClient Client = new() { BaseAddress = new Uri("https://localhost:7123/api/pos-practice/") };
-    private record QuoteResult(decimal TotalAmount);
+    private static readonly HttpClient Client = new() { BaseAddress = new Uri("https://localhost:7123/api/") };
 
-    public async Task<IReadOnlyList<CategoryOption>> GetCategoriesAsync() =>
-        await Client.GetFromJsonAsync<List<CategoryOption>>("categories") ?? [];
+    private static async Task<HttpResponseMessage> Send(HttpMethod method, string path, object? body = null)
+    {
+        using var request = new HttpRequestMessage(method, path);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+        if (body is not null) request.Content = JsonContent.Create(body);
+        var response = await Client.SendAsync(request);
+        if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.NotFound)
+        {
+            var message = await response.Content.ReadAsStringAsync();
+            response.Dispose();
+            throw new InvalidOperationException($"API trả về lỗi: {message}");
+        }
+        return response;
+    }
 
+    private static async Task<T> Get<T>(string path)
+    {
+        using var response = await Send(HttpMethod.Get, path);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<T>())!;
+    }
+
+    public async Task<IReadOnlyList<CategoryOption>> GetCategoriesAsync() => await Get<List<CategoryOption>>("categories");
     public async Task<IReadOnlyList<ProductRow>> GetProductsAsync(string? barcode, int? categoryId) =>
-        await Client.GetFromJsonAsync<List<ProductRow>>($"products?barcode={Uri.EscapeDataString(barcode ?? "")}&categoryId={categoryId}") ?? [];
+        await Get<List<ProductRow>>($"products?barcode={Uri.EscapeDataString(barcode ?? "")}" +
+            (categoryId.HasValue ? $"&categoryId={categoryId.Value}" : ""));
 
     public async Task SaveProductAsync(int? id, ProductInput product)
     {
-        using var response = id is int value
-            ? await Client.PutAsJsonAsync($"products/{value}", product)
-            : await Client.PostAsJsonAsync("products", product);
-        await EnsureSuccess(response);
+        using var response = await Send(id.HasValue ? HttpMethod.Put : HttpMethod.Post,
+            id.HasValue ? $"products/{id.Value}" : "products", product);
+        response.EnsureSuccessStatusCode();
     }
 
     public async Task DeleteProductAsync(int id)
     {
-        using var response = await Client.DeleteAsync($"products/{id}");
-        await EnsureSuccess(response);
+        using var response = await Send(HttpMethod.Delete, $"products/{id}");
+        response.EnsureSuccessStatusCode();
     }
 
     public async Task<RevenueSummary> GetRevenueAsync(DateTime date) =>
-        await Client.GetFromJsonAsync<RevenueSummary>($"reports?date={date:yyyy-MM-dd}")
-        ?? throw new InvalidOperationException("API không trả về báo cáo.");
+        await Get<RevenueSummary>($"orders/reports/daily?date={date:yyyy-MM-dd}");
 
-    public async Task<IReadOnlyList<PracticeOrderRow>> GetOrdersAsync() =>
-        await Client.GetFromJsonAsync<List<PracticeOrderRow>>("orders") ?? [];
-
-
-    private static async Task EnsureSuccess(HttpResponseMessage response)
-    {
-        if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(await response.Content.ReadAsStringAsync());
-    }
+    public async Task<IReadOnlyList<PracticeOrderRow>> GetOrdersAsync() => await Get<List<PracticeOrderRow>>("orders");
+    public async Task<IReadOnlyList<EmployeeRow>> GetEmployeesAsync() => await Get<List<EmployeeRow>>("users");
 
     public async Task<ProductRow?> FindProductAsync(string barcode)
     {
-        using var response = await Client.GetAsync($"products/{Uri.EscapeDataString(barcode)}");
-        if (response.StatusCode == HttpStatusCode.NotFound) return null;
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<ProductRow>();
+        using var response = await Send(HttpMethod.Get, $"products/barcode/{Uri.EscapeDataString(barcode)}");
+        return response.StatusCode == HttpStatusCode.NotFound ? null : await response.Content.ReadFromJsonAsync<ProductRow>();
     }
 
     public async Task<CustomerLookup?> FindCustomerAsync(string phone)
     {
-        using var response = await Client.GetAsync($"customers/{Uri.EscapeDataString(phone)}");
-        if (response.StatusCode == HttpStatusCode.NotFound) return null;
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<CustomerLookup>();
+        var customers = await Get<List<CustomerResult>>($"customers/search?keyword={Uri.EscapeDataString(phone)}");
+        var customer = customers.FirstOrDefault(c => c.PhoneNumber == phone);
+        return customer is null ? null : new CustomerLookup(customer.CustomerName, customer.MembershipRank);
     }
+
+    private record CustomerResult(string CustomerName, string PhoneNumber, string? MembershipRank);
 
     public async Task CheckoutAsync(CheckoutInput order)
     {
-        using var response = await Client.PostAsJsonAsync("quote", new
+        using var response = await Send(HttpMethod.Post, "orders", new
         {
+            order.CustomerPhone,
             Items = order.Items.Select(x => new { x.ProductId, x.Quantity })
         });
-        if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(await response.Content.ReadAsStringAsync());
-        var quote = await response.Content.ReadFromJsonAsync<QuoteResult>()
-            ?? throw new InvalidOperationException("API không trả về hóa đơn.");
-        if (quote.TotalAmount != order.Items.Sum(x => x.UnitPrice * x.Quantity))
-            throw new InvalidOperationException("Tổng tiền đã thay đổi. Hãy quét lại sản phẩm.");
-        using var saved = await Client.PostAsJsonAsync("orders", new
-        {
-            Items = order.Items.Select(x => new { x.ProductId, x.Quantity })
-        });
-        await EnsureSuccess(saved);
+        response.EnsureSuccessStatusCode();
     }
 }

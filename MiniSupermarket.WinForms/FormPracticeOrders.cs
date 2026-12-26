@@ -29,7 +29,7 @@ internal sealed class FormPracticeOrders : Form
         })
             orders.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = property, HeaderText = heading });
         orders.SelectionChanged += (_, _) => {
-            lines.DataSource = (orders.CurrentRow?.DataBoundItem as PracticeOrderRow)?.Items.ToList();
+            lines.DataSource = (orders.CurrentRow?.DataBoundItem as PracticeOrderRow)?.Details.ToList();
         };
         Controls.Add(layout);
         Shown += async (_, _) => await LoadOrders();

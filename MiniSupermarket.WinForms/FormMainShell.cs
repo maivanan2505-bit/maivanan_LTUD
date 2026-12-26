@@ -44,10 +44,12 @@ public sealed class FormMainShell : Form
         menu.Controls.Add(btnCategory);
         menu.Controls.Add(btnCustomer);
         var practice = new PosPracticeClient();
-        AddMenuButton(menu, "Bán hàng (POS)", "BÁN HÀNG THỰC HÀNH (API)", () => new FormPOS(practice));
-        AddMenuButton(menu, "Quản lý Sản phẩm", "QUẢN LÝ SẢN PHẨM THỰC HÀNH", () => new FormProductManagement(practice));
-        AddMenuButton(menu, "Đơn hàng", "ĐƠN HÀNG THỰC HÀNH", () => new FormPracticeOrders(practice));
-        AddMenuButton(menu, "Báo cáo Doanh thu", "BÁO CÁO DOANH THU THỰC HÀNH", () => new FormQuickReport(practice));
+        AddMenuButton(menu, "Bán hàng (POS)", "BÁN HÀNG (API)", () => new FormPOS(practice));
+        AddMenuButton(menu, "Quản lý Sản phẩm", "QUẢN LÝ SẢN PHẨM", () => new FormProductManagement(practice));
+        AddMenuButton(menu, "Đơn hàng", "ĐƠN HÀNG", () => new FormPracticeOrders(practice));
+        AddMenuButton(menu, "Báo cáo Doanh thu", "BÁO CÁO DOANH THU", () => new FormQuickReport(practice));
+        if (SessionManager.CurrentRole == "Admin")
+            AddMenuButton(menu, "Danh sách Nhân viên", "DANH SÁCH NHÂN VIÊN", () => new FormEmployees(practice));
         panelSidebar.Controls.Add(menu);
         panelSidebar.Controls.Add(footer);
         panelSidebar.Controls.Add(logo);

@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Thiếu DefaultConnection.");
 builder.Services.AddDbContext<SupermarketDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddScoped<SalesService>();
 
 var jwtSecret = builder.Configuration["JwtSettings:Secret"] ?? "SupermarketSecretKeyDoAnMonHoc2026SecureString!!";
 builder.Services.AddAuthentication(options => {
