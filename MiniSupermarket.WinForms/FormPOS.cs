@@ -51,13 +51,33 @@ public sealed class FormPOS : Form
             if (grid.CurrentRow?.DataBoundItem is CartLine line) { cart.Remove(line); RefreshCart(); }
         };
         layout.Controls.Add(left, 0, 0);
-        var right = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(12), BackColor = Color.White, AutoScroll = true };
+        var right = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Color.White };
+        right.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        right.RowStyles.Add(new RowStyle(SizeType.Absolute, 116));
+        var paymentInfo = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
+            WrapContents = false, Padding = new Padding(12), BackColor = Color.White, AutoScroll = true };
         var lookup = BusinessUi.Button("Tra khách hàng", Color.SteelBlue);
         var checkout = BusinessUi.Button("THANH TOÁN (F9)", Color.DarkGreen);
         var clear = BusinessUi.Button("HỦY GIỎ HÀNG", Color.Firebrick);
-        right.Controls.AddRange([new Label { Text = "Khách hàng", AutoSize = true }, phone, lookup, customer,
+        paymentInfo.Controls.AddRange([new Label { Text = "Khách hàng", AutoSize = true }, phone, lookup, customer,
             new Label { Text = "Tổng tiền", AutoSize = true, Margin = new Padding(3, 20, 3, 3) }, total,
-            new Label { Text = "Tiền khách đưa", AutoSize = true }, cash, new Label { Text = "Tiền thừa", AutoSize = true }, change, checkout, clear]);
+            new Label { Text = "Tiền khách đưa", AutoSize = true }, cash, new Label { Text = "Tiền thừa", AutoSize = true }, change]);
+        var paymentActions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Padding = new Padding(8), BackColor = Color.White };
+        paymentActions.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        paymentActions.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        foreach (var button in new[] { checkout, clear })
+        {
+            button.AutoSize = false;
+            button.Dock = DockStyle.Fill;
+            button.Cursor = Cursors.Hand;
+            button.Enabled = true;
+            button.UseVisualStyleBackColor = false;
+        }
+        paymentActions.Controls.Add(checkout, 0, 0);
+        paymentActions.Controls.Add(clear, 0, 1);
+        right.Controls.Add(paymentInfo, 0, 0);
+        right.Controls.Add(paymentActions, 0, 1);
         layout.Controls.Add(right, 1, 0);
         Controls.Add(layout);
         barcode.KeyDown += async (_, e) => {
@@ -83,6 +103,7 @@ public sealed class FormPOS : Form
         async Task Pay() => await BusinessUi.RunAsync(this, async () => {
             if (checkingOut) return;
             checkingOut = true;
+            checkout.Enabled = false;
             try
             {
             if (cart.Count == 0) throw new InvalidOperationException("Giỏ hàng đang trống.");
@@ -107,7 +128,7 @@ public sealed class FormPOS : Form
             cart.Clear(); cash.Clear(); phone.Clear(); customer.Text = "Khách vãng lai"; RefreshCart();
             MessageBox.Show(this, "Đã lưu đơn hàng và cập nhật tồn kho.", "Happy Mart");
             }
-            finally { checkingOut = false; }
+            finally { checkingOut = false; if (!checkout.IsDisposed) checkout.Enabled = true; }
         });
         checkout.Click += async (_, _) => await Pay();
         KeyDown += async (_, e) => { if (e.KeyCode == Keys.F9) { e.SuppressKeyPress = true; await Pay(); } };
