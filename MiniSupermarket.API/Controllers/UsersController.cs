@@ -16,6 +16,7 @@ public sealed class UsersController(SupermarketDbContext db) : ControllerBase
         [Required, StringLength(100)] string FullName,
         [Required, StringLength(100, MinimumLength = 6)] string Password, [Required] string Role);
     public record ResetPassword([Required, StringLength(100, MinimumLength = 6)] string Password);
+    public record UpdateUser([Required, StringLength(100)] string FullName, [Required] string Role);
 
     [HttpGet]
     public async Task<IActionResult> GetAll() => Ok(await db.Users.AsNoTracking()
@@ -46,6 +47,22 @@ public sealed class UsersController(SupermarketDbContext db) : ControllerBase
         var user = await db.Users.FindAsync(id);
         if (user is null) return NotFound();
         user.PasswordHash = new PasswordHasher<User>().HashPassword(user, input.Password);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, UpdateUser input)
+    {
+        if (string.IsNullOrWhiteSpace(input.FullName) || input.Role is not ("Admin" or "Cashier" or "Warehouse"))
+            return BadRequest("Họ tên hoặc vai trò không hợp lệ.");
+        var user = await db.Users.FindAsync(id);
+        if (user is null) return NotFound("Không tìm thấy tài khoản.");
+        if (User.FindFirstValue(ClaimTypes.NameIdentifier) == id.ToString() && input.Role != user.Role)
+            return BadRequest("Không thể đổi vai trò của tài khoản đang đăng nhập.");
+        user.FullName = input.FullName.Trim();
+        user.Role = input.Role;
+        user.Position = input.Role == "Admin" ? "Quản trị viên" : input.Role == "Cashier" ? "Thu ngân" : "Thủ kho";
         await db.SaveChangesAsync();
         return NoContent();
     }

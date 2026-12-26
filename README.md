@@ -138,6 +138,8 @@ Các form con gồm `FormPOS`, `FormCategoryManagement`, `FormProductManagement`
 
 Thu ngân có thể tra cứu danh sách sản phẩm ở chế độ chỉ đọc và xem các đơn hàng do mình lập. Admin xem được đơn hàng của mọi nhân viên.
 
+Chọn đơn hàng để xem khách hàng, số điện thoại, địa chỉ, nhân viên và từng dòng sản phẩm gồm số lượng, đơn giá, thành tiền. Quản trị tài khoản hỗ trợ tạo, cập nhật họ tên và vai trò, đặt lại mật khẩu, khóa hoặc mở khóa.
+
 Địa chỉ khách hàng mẫu dùng số nhà, đường, phường và thành phố. Các địa chỉ tham khảo trụ sở công khai trong [danh sách phường sau sắp xếp](https://thanhuytphcm.vn/tin-tuc/thanh-pho-ho-chi-minh-hom-nay-van-hanh-thu-nghiem-102-phuong-xa-moi-1491937154). Đây là dữ liệu minh họa. Migration chỉ thay các địa chỉ mẫu cũ khớp dữ liệu ban đầu.
 
 ### Tài khoản kiểm thử

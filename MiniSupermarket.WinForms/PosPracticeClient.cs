@@ -4,9 +4,13 @@ using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms;
 
-public record PracticeOrderLine(int OrderDetailId, int ProductId, string ProductName, int Quantity, decimal UnitPrice);
+public record PracticeOrderLine(int OrderDetailId, int ProductId, string ProductName, int Quantity, decimal UnitPrice)
+{
+    public decimal TotalPrice => Quantity * UnitPrice;
+}
 public record PracticeOrderRow(int OrderId, DateTime OrderDate, int UserId, string? EmployeeName,
-    int? CustomerId, string? CustomerName, decimal TotalAmount, IReadOnlyList<PracticeOrderLine> Details);
+    int? CustomerId, string? CustomerName, decimal TotalAmount, IReadOnlyList<PracticeOrderLine> Details,
+    string? EmployeeCode, string? CustomerPhone, string? CustomerAddress);
 public record EmployeeRow(int UserId, string EmployeeCode, string FullName, string Position, string? Username, string? Role, bool IsActive);
 
 // Tất cả dữ liệu lấy từ API dùng EF Core và SQL Server.
@@ -73,6 +77,11 @@ internal sealed class PosPracticeClient : IHappyMartBusiness
     public async Task ResetPasswordAsync(int id, string password)
     {
         using var response = await Send(HttpMethod.Post, $"users/{id}/reset-password", new { password });
+        response.EnsureSuccessStatusCode();
+    }
+    public async Task UpdateUserAsync(int id, string fullName, string role)
+    {
+        using var response = await Send(HttpMethod.Put, $"users/{id}", new { fullName, role });
         response.EnsureSuccessStatusCode();
     }
     public async Task ToggleUserAsync(int id)

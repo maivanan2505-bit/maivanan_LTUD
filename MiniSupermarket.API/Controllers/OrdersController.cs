@@ -12,9 +12,13 @@ namespace MiniSupermarket.API.Controllers;
 public sealed class OrdersController(SupermarketDbContext db, SalesService sales) : ControllerBase
 {
     public record CheckoutInput(string? CustomerPhone, List<SaleItem> Items);
-    public record SqlOrderLine(int OrderDetailId, int ProductId, string ProductName, int Quantity, decimal UnitPrice);
+    public record SqlOrderLine(int OrderDetailId, int ProductId, string ProductName, int Quantity, decimal UnitPrice)
+    {
+        public decimal TotalPrice => Quantity * UnitPrice;
+    }
     public record OrderView(int OrderId, DateTime OrderDate, int UserId, string? EmployeeName,
-        int? CustomerId, string? CustomerName, decimal TotalAmount, List<SqlOrderLine> Details);
+        int? CustomerId, string? CustomerName, decimal TotalAmount, List<SqlOrderLine> Details,
+        string? EmployeeCode, string? CustomerPhone, string? CustomerAddress);
 
     private IQueryable<OrderView> OrderViews(IQueryable<MiniSupermarket.API.Models.Order> orders) => orders
         .Select(o => new OrderView(o.OrderId, o.OrderDate, o.UserId,
@@ -22,7 +26,10 @@ public sealed class OrdersController(SupermarketDbContext db, SalesService sales
             o.Customer != null ? o.Customer.CustomerName : null, o.TotalAmount,
             db.OrderDetails.Where(d => d.OrderId == o.OrderId).OrderBy(d => d.OrderDetailId)
                 .Select(d => new SqlOrderLine(d.OrderDetailId, d.ProductId,
-                    d.Product != null ? d.Product.ProductName : "", d.Quantity, d.UnitPrice)).ToList()));
+                    d.Product != null ? d.Product.ProductName : "", d.Quantity, d.UnitPrice)).ToList(),
+            o.User != null ? o.User.EmployeeCode : null,
+            o.Customer != null ? o.Customer.PhoneNumber : null,
+            o.Customer != null ? o.Customer.Address : null));
 
     [HttpGet]
     public async Task<ActionResult<List<OrderView>>> GetAll(CancellationToken cancellationToken)
