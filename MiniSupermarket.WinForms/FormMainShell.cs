@@ -53,6 +53,7 @@ public sealed class FormMainShell : Form
         var category = AddMenu("Quản lý Danh mục", "QUẢN LÝ DANH MỤC NHÓM HÀNG", ["Admin", "Warehouse"], () => new FormCategoryManagement(true));
         var product = AddMenu("Quản lý Sản phẩm", "QUẢN LÝ THÔNG TIN SẢN PHẨM & KHO HÀNG", ["Admin", "Warehouse"], () => new FormProductManagement(api));
         AddMenu("Quản lý Khách hàng", "QUẢN LÝ KHÁCH HÀNG & TÍCH ĐIỂM", ["Admin", "Cashier"], () => new FormCustomerManagement(true));
+        AddMenu("Đơn hàng", "QUẢN LÝ ĐƠN HÀNG", ["Admin"], () => new FormPracticeOrders(api));
         Button? reports = null;
         reports = AddMenu("Báo cáo Doanh thu", "BÁO CÁO DOANH THU & HIỆU SUẤT", ["Admin"],
             () => new FormQuickReport(api, () => {

@@ -130,7 +130,7 @@ WinForms dùng một cửa sổ `FormMainShell` gồm thanh bên trái rộng 23
 
 | Vai trò | Màn hình mặc định | Chức năng trên thanh bên |
 | --- | --- | --- |
-| Admin | Nhóm hàng | Bán hàng, Danh mục, Sản phẩm, Khách hàng, Báo cáo doanh thu, Quản trị tài khoản |
+| Admin | Nhóm hàng | Bán hàng, Danh mục, Sản phẩm, Khách hàng, Đơn hàng, Báo cáo doanh thu, Quản trị tài khoản |
 | Cashier | Bán hàng | Bán hàng, Khách hàng |
 | Warehouse | Sản phẩm | Danh mục, Sản phẩm và nhập kho trong màn hình sản phẩm |
 
