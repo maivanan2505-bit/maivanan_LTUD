@@ -79,7 +79,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options => options.InjectJavascript("/swagger-session.js"));
 }
 
-app.UseHttpsRedirection();
+// Swagger chạy qua HTTP hoặc HTTPS trong môi trường thực hành.
+// Giữ nguyên cùng nguồn để trình duyệt không gặp lỗi khi gọi API từ Swagger.
+if (!app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
