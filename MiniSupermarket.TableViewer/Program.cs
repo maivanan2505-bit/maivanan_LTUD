@@ -16,6 +16,22 @@ internal static class Program
 
 internal sealed class TableViewerForm : Form
 {
+    private static readonly Dictionary<string, string> TableHeadings = new()
+    {
+        ["Users"] = "Nhân viên", ["Categories"] = "Nhóm hàng", ["Products"] = "Sản phẩm",
+        ["Customers"] = "Khách hàng", ["Orders"] = "Đơn hàng", ["OrderDetails"] = "Chi tiết đơn hàng"
+    };
+    private static readonly Dictionary<string, string> ColumnHeadings = new()
+    {
+        ["UserId"] = "Mã nhân viên", ["EmployeeCode"] = "Mã nhân viên", ["FullName"] = "Họ và tên",
+        ["Position"] = "Chức vụ", ["CategoryId"] = "Mã nhóm hàng", ["CategoryName"] = "Tên nhóm hàng",
+        ["Description"] = "Mô tả", ["ProductId"] = "Mã sản phẩm", ["Barcode"] = "Mã vạch",
+        ["ProductName"] = "Tên sản phẩm", ["Price"] = "Đơn giá", ["StockQuantity"] = "Tồn kho",
+        ["CustomerId"] = "Mã khách hàng", ["CustomerName"] = "Tên khách hàng", ["PhoneNumber"] = "Số điện thoại",
+        ["Address"] = "Địa chỉ", ["RewardPoints"] = "Điểm tích lũy", ["MembershipRank"] = "Hạng thành viên",
+        ["OrderId"] = "Mã đơn hàng", ["OrderDate"] = "Ngày lập", ["TotalAmount"] = "Tổng tiền",
+        ["OrderDetailId"] = "Mã chi tiết", ["Quantity"] = "Số lượng", ["UnitPrice"] = "Đơn giá"
+    };
     private readonly TableLayoutPanel tablesLayout = new()
     {
         Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 3, Padding = new Padding(8)
@@ -53,7 +69,7 @@ internal sealed class TableViewerForm : Form
             var section = new Panel { Dock = DockStyle.Fill, Padding = new Padding(4) };
             var heading = new Label
             {
-                Text = name, Dock = DockStyle.Top, Height = 27,
+                Text = TableHeadings[name], Dock = DockStyle.Top, Height = 27,
                 Font = new Font("Segoe UI", 11, FontStyle.Bold)
             };
             var grid = new DataGridView
@@ -61,6 +77,12 @@ internal sealed class TableViewerForm : Form
                 Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 BackgroundColor = Color.White, RowHeadersVisible = false
+            };
+            grid.DataBindingComplete += (_, _) =>
+            {
+                foreach (DataGridViewColumn column in grid.Columns)
+                    if (ColumnHeadings.TryGetValue(column.DataPropertyName, out var headingText))
+                        column.HeaderText = headingText;
             };
             grids.Add(name, grid);
             section.Controls.Add(grid);

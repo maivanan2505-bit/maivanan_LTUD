@@ -26,6 +26,20 @@ public interface IHappyMartBusiness : IPosBusiness
 
 internal static class BusinessUi
 {
+    private static readonly Dictionary<string, string> ColumnHeadings = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["ProductId"] = "Mã sản phẩm", ["Barcode"] = "Mã vạch", ["ProductName"] = "Tên sản phẩm",
+        ["Price"] = "Đơn giá", ["StockQuantity"] = "Tồn kho", ["CategoryId"] = "Mã nhóm hàng",
+        ["CategoryName"] = "Tên nhóm hàng", ["Description"] = "Mô tả", ["CustomerId"] = "Mã khách hàng",
+        ["CustomerName"] = "Tên khách hàng", ["PhoneNumber"] = "Số điện thoại", ["Address"] = "Địa chỉ",
+        ["RewardPoints"] = "Điểm tích lũy", ["MembershipRank"] = "Hạng thành viên",
+        ["UserId"] = "Mã nhân viên", ["EmployeeCode"] = "Mã nhân viên", ["FullName"] = "Họ và tên",
+        ["Position"] = "Chức vụ", ["OrderId"] = "Mã đơn hàng", ["OrderDetailId"] = "Mã chi tiết",
+        ["OrderDate"] = "Ngày lập", ["EmployeeName"] = "Nhân viên", ["Quantity"] = "Số lượng",
+        ["UnitPrice"] = "Đơn giá", ["TotalAmount"] = "Tổng tiền", ["TotalPrice"] = "Thành tiền",
+        ["TotalOrders"] = "Tổng số hóa đơn", ["TotalRevenue"] = "Tổng doanh thu", ["BestSeller"] = "Bán chạy nhất"
+    };
+
     public static Button Button(string text, Color color)
     {
         var button = new Button { Text = text, AutoSize = true, Height = 38, MinimumSize = new Size(95, 38), FlatStyle = FlatStyle.Flat, BackColor = color, ForeColor = Color.White, Margin = new Padding(4) };
@@ -33,14 +47,28 @@ internal static class BusinessUi
         return button;
     }
 
-    public static DataGridView Grid() => new()
+    public static DataGridView Grid()
     {
-        Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false,
-        AllowUserToDeleteRows = false, AutoGenerateColumns = true,
-        AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-        SelectionMode = DataGridViewSelectionMode.FullRowSelect, MultiSelect = false,
-        BackgroundColor = Color.White, RowHeadersVisible = false
-    };
+        var grid = new DataGridView
+        {
+            Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false,
+            AllowUserToDeleteRows = false, AutoGenerateColumns = true,
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect, MultiSelect = false,
+            BackgroundColor = Color.White, RowHeadersVisible = false
+        };
+        grid.ColumnAdded += (_, e) =>
+        {
+            var key = string.IsNullOrEmpty(e.Column.DataPropertyName) ? e.Column.Name : e.Column.DataPropertyName;
+            if (ColumnHeadings.TryGetValue(key, out var heading)) e.Column.HeaderText = heading;
+        };
+        grid.DataBindingComplete += (_, _) =>
+        {
+            foreach (DataGridViewColumn column in grid.Columns)
+                if (ColumnHeadings.TryGetValue(column.DataPropertyName, out var heading)) column.HeaderText = heading;
+        };
+        return grid;
+    }
 
     public static async Task RunAsync(Form form, Func<Task> action)
     {

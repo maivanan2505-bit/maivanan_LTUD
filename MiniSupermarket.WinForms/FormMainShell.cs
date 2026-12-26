@@ -56,7 +56,11 @@ public sealed class FormMainShell : Form
         panelSidebar.Controls.Add(logo);
 
         panelTopHeader.Padding = new Padding(18, 0, 12, 0);
-        var info = new Label { Text = $"Vai trò: {SessionManager.CurrentRole}", Dock = DockStyle.Right, Width = 230, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.DimGray };
+        var roleName = SessionManager.CurrentRole switch
+        {
+            "Admin" => "Quản trị viên", "Cashier" => "Thu ngân", "Warehouse" => "Thủ kho", _ => SessionManager.CurrentRole
+        };
+        var info = new Label { Text = $"Vai trò: {roleName}", Dock = DockStyle.Right, Width = 230, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.DimGray };
         panelTopHeader.Controls.Add(lblTitle);
         panelTopHeader.Controls.Add(info);
         var workspace = new Panel { Dock = DockStyle.Fill };
