@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đơn hàng | Happy Mart</title>
+  <style>
+    body{font:15px "Segoe UI",sans-serif;background:#f1f4f8;color:#18304b;margin:0}
+    main{max-width:1200px;margin:auto;padding:24px}
+    h1{margin:0 0 18px} section{background:white;padding:18px;border-radius:10px;margin:14px 0}
+    input,button{font:inherit;padding:9px;border:1px solid #b8c5d4;border-radius:5px}
+    button{background:#245ca7;color:white;cursor:pointer} .scroll{overflow:auto}
+    table{border-collapse:collapse;width:100%;white-space:nowrap}
+    th,td{text-align:left;padding:10px;border-bottom:1px solid #dce3eb}
+    th{background:#e4edf8} tr:hover{background:#f1f6fd} #message{color:#8b3b22}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Happy Mart · Đơn hàng</h1>
+  <section id="loginPanel">
+    <form id="login">
+      <input id="username" placeholder="Tên đăng nhập" required autocomplete="username">
+      <input id="password" type="password" placeholder="Mật khẩu" required autocomplete="current-password">
+      <button>Đăng nhập</button>
+    </form>
+  </section>
+  <section id="ordersPanel" hidden>
+    <button id="reload">Tải lại</button> <button id="logout">Đăng xuất</button>
+    <h2>Danh sách đơn hàng</h2>
+    <div class="scroll"><table><thead><tr><th>Mã đơn</th><th>Ngày</th><th>Nhân viên</th><th>Khách hàng</th><th>Tổng tiền</th><th>Chi tiết</th></tr></thead><tbody id="orders"></tbody></table></div>
+    <h2 id="detailTitle">Chi tiết đơn hàng</h2>
+    <div class="scroll"><table><thead><tr><th>Mã sản phẩm</th><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá</th></tr></thead><tbody id="details"></tbody></table></div>
+  </section>
+  <p id="message" role="status"></p>
+</main>
+<script>
+let token = '';
+const el = id => document.getElementById(id);
+const money = n => Number(n).toLocaleString('vi-VN') + ' ₫';
+function row(body, values) {
+  const tr = document.createElement('tr');
+  for (const value of values) {
+    const td = document.createElement('td');
+    if (value instanceof Node) td.append(value); else td.textContent = value ?? '—';
+    tr.append(td);
+  }
+  body.append(tr);
+}
+function details(order) {
+  el('detailTitle').textContent = 'Chi tiết đơn #' + order.orderId;
+  el('details').replaceChildren();
+  for (const d of order.details) row(el('details'), [d.productId,d.productName,d.quantity,money(d.unitPrice)]);
+}
+async function load() {
+  el('message').textContent = '';
+  const response = await fetch('/api/orders', {headers:{Authorization:'Bearer '+token}});
+  if (!response.ok) throw new Error('Không tải được đơn hàng ('+response.status+').');
+  const orders = await response.json();
+  el('orders').replaceChildren(); el('details').replaceChildren();
+  el('detailTitle').textContent = 'Chi tiết đơn hàng';
+  for (const order of orders) {
+    const button = document.createElement('button');
+    button.textContent = 'Xem'; button.onclick = () => details(order);
+    row(el('orders'), [order.orderId,new Date(order.orderDate).toLocaleString('vi-VN'),order.employeeName,order.customerName,money(order.totalAmount),button]);
+  }
+  if (orders.length) details(orders[0]);
+}
+el('login').onsubmit = async event => {
+  event.preventDefault(); el('message').textContent = '';
+  try {
+    const response = await fetch('/api/Auth/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:el('username').value,password:el('password').value})});
+    if (!response.ok) throw new Error('Đăng nhập không thành công.');
+    const result = await response.json(); token = result.token;
+    if (!token) throw new Error('Không nhận được phiên đăng nhập.');
+    await load();
+    el('password').value = ''; el('loginPanel').hidden = true; el('ordersPanel').hidden = false;
+  } catch (error) { token = ''; el('message').textContent = error.message; }
+};
+el('reload').onclick = () => load().catch(error => el('message').textContent = error.message);
+el('logout').onclick = () => {
+  token = ''; el('orders').replaceChildren(); el('details').replaceChildren();
+  el('ordersPanel').hidden = true; el('loginPanel').hidden = false; el('message').textContent = '';
+};
+</script>
+</body>
+</html>

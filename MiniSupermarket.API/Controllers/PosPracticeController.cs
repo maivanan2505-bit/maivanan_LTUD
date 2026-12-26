@@ -6,22 +6,22 @@ namespace MiniSupermarket.API.Controllers;
 [Route("api/pos-practice")]
 public sealed class PosPracticeController : ControllerBase
 {
-    public record Product(int ProductId, string Barcode, string ProductName, decimal Price, int StockQuantity, int CategoryId, string? CategoryName);
+    public record PracticeProduct(int ProductId, string Barcode, string ProductName, decimal Price, int StockQuantity, int CategoryId, string? CategoryName);
     public record ProductInput(string Barcode, string ProductName, decimal Price, int StockQuantity, int CategoryId);
     public record Line(int ProductId, int Quantity);
     public record OrderInput(IReadOnlyList<Line> Items);
     public record Quote(decimal TotalAmount);
-    public record Customer(string FullName, string MembershipRank);
+    public record PracticeCustomer(string FullName, string MembershipRank);
     public record OrderLine(int ProductId, string ProductName, int Quantity, decimal UnitPrice);
     public record OrderRow(int OrderId, DateTime OrderDate, decimal TotalAmount, IReadOnlyList<OrderLine> Items, int UserId = 1, int? CustomerId = null);
     public record Revenue(int TotalOrders, decimal TotalRevenue, string? BestSeller);
-    public record Category(int CategoryId, string CategoryName);
+    public record PracticeCategory(int CategoryId, string CategoryName);
 
     // Dữ liệu thực hành chỉ tồn tại trong bộ nhớ của API.
     private static readonly object Gate = new();
-    private static readonly Category[] Categories =
+    private static readonly PracticeCategory[] Categories =
         [new(1, "Bánh kẹo"), new(2, "Nước giải khát"), new(3, "Sữa"), new(4, "Mì"), new(5, "Gia vị")];
-    private static readonly List<Product> Products =
+    private static readonly List<PracticeProduct> Products =
     [
         new(1, "HM00001", "Bánh quy bơ", 12000, 50, 1, "Bánh kẹo"),
         new(2, "HM00002", "Trà xanh chai", 15500, 55, 2, "Nước giải khát"),
@@ -38,10 +38,10 @@ public sealed class PosPracticeController : ControllerBase
     private static int nextOrderId = 2;
 
     [HttpGet("categories")]
-    public ActionResult<Category[]> GetCategories() => Ok(Categories);
+    public ActionResult<PracticeCategory[]> GetCategories() => Ok(Categories);
 
     [HttpGet("products")]
-    public ActionResult<Product[]> GetProducts([FromQuery] string? barcode, [FromQuery] int? categoryId)
+    public ActionResult<PracticeProduct[]> GetProducts([FromQuery] string? barcode, [FromQuery] int? categoryId)
     {
         lock (Gate)
             return Ok(Products.Where(p => (string.IsNullOrWhiteSpace(barcode) || p.Barcode.Contains(barcode.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -49,7 +49,7 @@ public sealed class PosPracticeController : ControllerBase
     }
 
     [HttpGet("products/{barcode}")]
-    public ActionResult<Product> FindProduct(string barcode)
+    public ActionResult<PracticeProduct> FindProduct(string barcode)
     {
         lock (Gate)
         {
@@ -58,7 +58,7 @@ public sealed class PosPracticeController : ControllerBase
         }
     }
 
-    private static Product? MakeProduct(int id, ProductInput input)
+    private static PracticeProduct? MakeProduct(int id, ProductInput input)
     {
         var category = Categories.FirstOrDefault(c => c.CategoryId == input.CategoryId);
         if (category is null || string.IsNullOrWhiteSpace(input.Barcode) || string.IsNullOrWhiteSpace(input.ProductName)
@@ -67,7 +67,7 @@ public sealed class PosPracticeController : ControllerBase
     }
 
     [HttpPost("products")]
-    public ActionResult<Product> AddProduct(ProductInput input)
+    public ActionResult<PracticeProduct> AddProduct(ProductInput input)
     {
         lock (Gate)
         {
@@ -81,7 +81,7 @@ public sealed class PosPracticeController : ControllerBase
     }
 
     [HttpPut("products/{id:int}")]
-    public ActionResult<Product> UpdateProduct(int id, ProductInput input)
+    public ActionResult<PracticeProduct> UpdateProduct(int id, ProductInput input)
     {
         lock (Gate)
         {
@@ -108,8 +108,8 @@ public sealed class PosPracticeController : ControllerBase
     }
 
     [HttpGet("customers/{phone}")]
-    public ActionResult<Customer> FindCustomer(string phone) =>
-        phone == "0000000000" ? Ok(new Customer("Khách thực hành", "Chuẩn")) : NotFound();
+    public ActionResult<PracticeCustomer> FindCustomer(string phone) =>
+        phone == "0000000000" ? Ok(new PracticeCustomer("Khách thực hành", "Chuẩn")) : NotFound();
 
     private static IReadOnlyList<OrderLine>? Calculate(OrderInput order)
     {
