@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Data;
 using System.Text;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args.Where(a => a != "--migrate-only").ToArray());
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Thiếu DefaultConnection.");
@@ -46,6 +46,13 @@ builder.Services.AddSwaggerGen(options => {
 });
 
 var app = builder.Build();
+
+if (args.Contains("--migrate-only"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<SupermarketDbContext>().Database.MigrateAsync();
+    return;
+}
 
 // Bật giao diện Swagger trong môi trường phát triển.
 if (app.Environment.IsDevelopment())

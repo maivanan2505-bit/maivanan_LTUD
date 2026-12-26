@@ -55,7 +55,7 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
         {
             CustomerId = i + 1, CustomerName = name,
             PhoneNumber = i < phones.Length ? phones[i] : $"090{1000000 + i:D7}",
-            Address = $"Quận {i + 1}, TP. HCM", RewardPoints = i switch { 0 => 150, 1 => 50, 2 => 10, _ => i * 20 },
+            Address = SampleCustomerAddresses.Values[i], RewardPoints = i switch { 0 => 150, 1 => 50, 2 => 10, _ => i * 20 },
             MembershipRank = i switch { 0 => "Vàng", 1 => "Bạc", 2 => "Chuẩn", _ => i % 3 == 0 ? "Vàng" : "Bạc" }
         }));
 
