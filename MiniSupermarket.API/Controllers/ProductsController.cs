@@ -18,6 +18,7 @@ public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
         [Range(0, 100000000)] decimal Price,
         [Range(0, int.MaxValue)] int StockQuantity,
         [Range(1, int.MaxValue)] int CategoryId);
+    public record StockReceipt([Range(1, 1000000)] int Quantity);
 
     public record ProductView(int ProductId, string Barcode, string ProductName, decimal Price,
         int StockQuantity, int CategoryId, string? CategoryName);
@@ -77,6 +78,18 @@ public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
         if (await db.OrderDetails.AnyAsync(d => d.ProductId == id)) return Conflict("Sản phẩm đã có trong đơn hàng.");
         db.Products.Remove(product);
         await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost("{id:int}/stock-receipts"), Authorize(Roles = "Admin")]
+    public async Task<IActionResult> ReceiveStock(int id, StockReceipt receipt)
+    {
+        var changed = await db.Products.Where(p => p.ProductId == id &&
+                p.StockQuantity <= int.MaxValue - receipt.Quantity)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.StockQuantity, p => p.StockQuantity + receipt.Quantity));
+        if (changed == 0)
+            return await db.Products.AnyAsync(p => p.ProductId == id)
+                ? BadRequest("Số lượng tồn kho vượt giới hạn.") : NotFound();
         return NoContent();
     }
 }

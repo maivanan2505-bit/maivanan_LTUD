@@ -46,6 +46,7 @@ public sealed class FormMainShell : Form
         var practice = new PosPracticeClient();
         AddMenuButton(menu, "Bán hàng (POS)", "BÁN HÀNG (API)", () => new FormPOS(practice));
         AddMenuButton(menu, "Quản lý Sản phẩm", "QUẢN LÝ SẢN PHẨM", () => new FormProductManagement(practice));
+        AddMenuButton(menu, "Quản lý Kho hàng", "QUẢN LÝ KHO HÀNG", () => new FormInventory(practice));
         AddMenuButton(menu, "Đơn hàng", "ĐƠN HÀNG", () => new FormPracticeOrders(practice));
         AddMenuButton(menu, "Báo cáo Doanh thu", "BÁO CÁO DOANH THU", () => new FormQuickReport(practice));
         if (SessionManager.CurrentRole == "Admin")

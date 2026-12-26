@@ -11,30 +11,28 @@
 **Lớp** CCQ2111E
 **Nhánh** buoi4
 
-## Buổi 4 — Khung giao diện Happy Mart
+## Buổi 4 — Hệ thống POS và quản lý kho Happy Mart
 
 `FormMainShell` là cửa sổ chính sau khi đăng nhập. Khung có thanh bên rộng 230 px, tiêu đề cao 60 px và vùng nội dung tự co giãn. Form con được nhúng bằng `TopLevel = false`, `FormBorderStyle = None` và `Dock = Fill`. Khi chuyển màn hình, form trước được đóng và giải phóng.
 
-Các màn hình hiện đã nhúng
+Các màn hình được nhúng trong khung
 
 - `FormCategoryManagement` quản lý nhóm hàng.
 - `FormCustomerManagement` quản lý khách hàng.
+- `FormPOS` tra mã vạch, lập giỏ hàng, tính tiền và xác nhận hóa đơn.
+- `FormProductManagement` quản lý sản phẩm và giá bán.
+- `FormInventory` theo dõi tồn kho, lọc hàng tồn thấp và nhập thêm hàng.
+- `FormPracticeOrders` hiển thị đơn hàng và chi tiết.
+- `FormQuickReport` tổng hợp doanh thu theo ngày.
+- `FormEmployees` hiển thị danh sách nhân viên cho Admin.
 
 Nút đang chọn được tô màu và tiêu đề cập nhật theo màn hình. Nút Đăng xuất đóng bàn làm việc để quay lại cửa sổ đăng nhập.
 
-Các lớp giao diện nghiệp vụ bổ sung
+Trong POS, nhập mã vạch như `HM00001`, nhấn Enter, điều chỉnh giỏ hàng và nhập tiền khách đưa. Nhấn F9 để xem chi tiết và xác nhận. API lưu đơn, chi tiết và trừ tồn kho trong cùng giao dịch SQL. Không tích hợp dịch vụ thanh toán thật.
 
-- `FormPOS` có giỏ hàng, tra mã vạch, khách hàng, tính tiền thừa và phím F9.
-- `FormProductManagement` có bộ lọc, danh sách và biểu mẫu sản phẩm.
-- `FormQuickReport` có chọn ngày và ba thẻ tổng hợp.
+Mục Quản lý Kho hàng đọc tồn kho từ API. Admin có thể xác nhận nhập thêm số lượng. Thao tác nhập kho hiện cập nhật số lượng trực tiếp, chưa lưu lịch sử phiếu nhập riêng.
 
-Menu mở được POS, sản phẩm và báo cáo. POS gọi API thực hành `/api/pos-practice` để tra mã vạch và tính hóa đơn. Nhập `HM00001` đến `HM00005` rồi nhấn Enter. Số khách mẫu là `0000000000`. Nhập tiền khách đưa và nhấn F9 để xem kết quả tính tiền.
-
-POS, Sản phẩm, Đơn hàng và Báo cáo gọi API thực hành. F9 tạo đơn thực hành trong bộ nhớ. Báo cáo tổng hợp theo ngày.
-
-Danh mục và đơn thực hành nằm trong bộ nhớ API và được đặt lại khi khởi động lại. Không thu tiền hay trừ tồn kho thật. Mục Nhóm hàng và Khách hàng hiện có dùng API SQL Server riêng. Chức năng quản trị tài khoản và phân quyền theo vai trò chưa hoàn thành.
-
-`SalesService` chứa nghiệp vụ lưu hóa đơn và trừ tồn kho trong cùng giao dịch SQL. POS có nút tăng, giảm và bỏ dòng giỏ hàng. Dịch vụ bán hàng chưa được nối vào API và WinForms, nên chưa thể thanh toán thật từ giao diện.
+Các màn hình nghiệp vụ dùng API kết nối SQL Server. Tài khoản mẫu Admin và Cashier được dùng để đăng nhập và phân quyền.
 
 ## 1. Kiến trúc
 

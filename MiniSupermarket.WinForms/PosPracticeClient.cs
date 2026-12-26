@@ -54,6 +54,12 @@ internal sealed class PosPracticeClient : IHappyMartBusiness
         response.EnsureSuccessStatusCode();
     }
 
+    public async Task ReceiveStockAsync(int productId, int quantity)
+    {
+        using var response = await Send(HttpMethod.Post, $"products/{productId}/stock-receipts", new { quantity });
+        response.EnsureSuccessStatusCode();
+    }
+
     public async Task<RevenueSummary> GetRevenueAsync(DateTime date) =>
         await Get<RevenueSummary>($"orders/reports/daily?date={date:yyyy-MM-dd}");
 
