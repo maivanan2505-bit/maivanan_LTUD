@@ -119,6 +119,9 @@ public class FormCustomerManagement : Form
             (nameof(CustomerDto.MembershipRank), "Hạng thành viên")
         })
             dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = property, Name = property, HeaderText = headingText });
+        dgvCustomers.Columns[nameof(CustomerDto.Address)].FillWeight = 250;
+        dgvCustomers.Columns[nameof(CustomerDto.Address)].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        dgvCustomers.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
         dgvCustomers.CellClick += dgvCustomers_CellClick;
         dgvCustomers.SelectionChanged += (_, _) =>
         {
