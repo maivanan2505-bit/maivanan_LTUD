@@ -24,7 +24,7 @@ namespace MiniSupermarket.WinForms {
             layout.Controls.Add(new Label { Text = "ĐĂNG NHẬP", Font = new Font("Segoe UI", 16, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter }, 0, 0);
             layout.SetColumnSpan(layout.GetControlFromPosition(0, 0)!, 2);
             layout.Controls.Add(new Label { Text = "Tài khoản", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft }, 0, 1);
-            txtUser.Name = "txtUser"; txtUser.Dock = DockStyle.Fill; txtUser.PlaceholderText = "admin hoặc cashier";
+            txtUser.Name = "txtUser"; txtUser.Dock = DockStyle.Fill; txtUser.PlaceholderText = "admin01, cashier01 hoặc ware01";
             layout.Controls.Add(txtUser, 1, 1);
             layout.Controls.Add(new Label { Text = "Mật khẩu", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft }, 0, 2);
             txtPass.Name = "txtPass"; txtPass.Dock = DockStyle.Fill; txtPass.UseSystemPasswordChar = true;
@@ -51,13 +51,17 @@ namespace MiniSupermarket.WinForms {
                     using var doc = JsonDocument.Parse(jsonString);
                     SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                     SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    SessionManager.CurrentUsername = doc.RootElement.GetProperty("username").GetString() ?? username;
+                    var roleName = SessionManager.CurrentRole switch { "Admin" => "Quản trị viên", "Cashier" => "Thu ngân", "Warehouse" => "Thủ kho", _ => "Chưa cấp quyền" };
+                    MessageBox.Show($"Đăng nhập thành công với quyền: {roleName}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     var mainForm = new FormMainShell();
                     btnLogin.Enabled = false;
                     txtUser.ReadOnly = true;
                     txtPass.ReadOnly = true;
                     btnLogin.Text = "Đã đăng nhập";
                     mainForm.FormClosed += (_, _) => {
+                        SessionManager.Clear();
+                        txtPass.Clear();
                         btnLogin.Enabled = true;
                         txtUser.ReadOnly = false;
                         txtPass.ReadOnly = false;

@@ -5,7 +5,7 @@ using MiniSupermarket.API.Data;
 
 namespace MiniSupermarket.API.Controllers;
 
-[ApiController, Route("api/order-details"), Authorize(Roles = "Admin,Cashier")]
+[ApiController, Route("api/order-details"), Authorize(Roles = "Admin")]
 public sealed class OrderDetailsController(SupermarketDbContext db) : ControllerBase
 {
     [HttpGet]

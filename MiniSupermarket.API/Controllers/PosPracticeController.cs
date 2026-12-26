@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
+[NonController]
 [Route("api/pos-practice")]
 public sealed class PosPracticeController : ControllerBase
 {

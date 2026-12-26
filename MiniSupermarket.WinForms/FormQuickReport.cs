@@ -8,7 +8,7 @@ public sealed class FormQuickReport : Form
     private readonly Label revenue = new();
     private readonly Label best = new();
 
-    public FormQuickReport(IHappyMartBusiness business)
+    public FormQuickReport(IHappyMartBusiness business, Action? openOrders = null)
     {
         this.business = business;
         Text = "Báo cáo doanh thu";
@@ -19,6 +19,12 @@ public sealed class FormQuickReport : Form
         var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill };
         var run = BusinessUi.Button("Xem báo cáo", Color.SteelBlue);
         toolbar.Controls.AddRange([new Label { Text = "Ngày báo cáo", AutoSize = true, Margin = new Padding(3, 10, 3, 3) }, date, run]);
+        if (openOrders is not null)
+        {
+            var history = BusinessUi.Button("Xem đơn hàng", Color.SlateGray);
+            history.Click += (_, _) => openOrders();
+            toolbar.Controls.Add(history);
+        }
         layout.Controls.Add(toolbar, 0, 0);
         var cards = new TableLayoutPanel { Dock = DockStyle.Top, Height = 160, ColumnCount = 3 };
         for (var i = 0; i < 3; i++) cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));

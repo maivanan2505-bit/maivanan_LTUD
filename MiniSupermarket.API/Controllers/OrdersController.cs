@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Data;
+using System.Security.Claims;
 
 namespace MiniSupermarket.API.Controllers;
 
@@ -23,14 +24,20 @@ public sealed class OrdersController(SupermarketDbContext db, SalesService sales
                 .Select(d => new SqlOrderLine(d.OrderDetailId, d.ProductId,
                     d.Product != null ? d.Product.ProductName : "", d.Quantity, d.UnitPrice)).ToList()));
 
-    [HttpGet]
+    [HttpGet, Authorize(Roles = "Admin")]
     public async Task<ActionResult<List<OrderView>>> GetAll(CancellationToken cancellationToken) =>
         Ok(await OrderViews(db.Orders.AsNoTracking().OrderByDescending(o => o.OrderId)).ToListAsync(cancellationToken));
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<OrderView>> GetById(int id, CancellationToken cancellationToken)
     {
-        var order = (await OrderViews(db.Orders.AsNoTracking().Where(o => o.OrderId == id))
+        var query = db.Orders.AsNoTracking().Where(o => o.OrderId == id);
+        if (!User.IsInRole("Admin"))
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Unauthorized();
+            query = query.Where(o => o.UserId == userId);
+        }
+        var order = (await OrderViews(query)
             .ToListAsync(cancellationToken)).SingleOrDefault();
         return order is null ? NotFound() : Ok(order);
     }
@@ -39,14 +46,10 @@ public sealed class OrdersController(SupermarketDbContext db, SalesService sales
     public async Task<IActionResult> Create(CheckoutInput input, CancellationToken cancellationToken)
     {
         if (input.Items is null || input.Items.Any(x => x is null)) return BadRequest("Giỏ hàng không hợp lệ.");
-        var employeeCode = User.Identity?.Name switch { "admin" => "NV001", "cashier" => "NV002", _ => null };
-        if (employeeCode is null) return Unauthorized();
-        var employeeId = await db.Users.Where(u => u.EmployeeCode == employeeCode)
-            .Select(u => (int?)u.UserId).SingleOrDefaultAsync(cancellationToken);
-        if (employeeId is null) return Conflict("Không tìm thấy nhân viên trong CSDL.");
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var employeeId)) return Unauthorized();
         try
         {
-            var receipt = await sales.CompleteAsync(employeeId.Value, input.CustomerPhone, input.Items, cancellationToken);
+            var receipt = await sales.CompleteAsync(employeeId, input.CustomerPhone, input.Items, cancellationToken);
             return CreatedAtAction(nameof(GetById), new { id = receipt.OrderId }, receipt);
         }
         catch (ArgumentException ex) { return BadRequest(ex.Message); }
@@ -54,7 +57,7 @@ public sealed class OrdersController(SupermarketDbContext db, SalesService sales
         catch (OverflowException) { return BadRequest("Số lượng vượt giới hạn."); }
     }
 
-    [HttpGet("reports/daily")]
+    [HttpGet("reports/daily"), Authorize(Roles = "Admin")]
     public async Task<IActionResult> Report([FromQuery] DateTime date, CancellationToken cancellationToken)
     {
         var start = date.Date;

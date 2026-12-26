@@ -27,6 +27,21 @@ builder.Services.AddAuthentication(options => {
         ValidateIssuer = false,
         ValidateAudience = false
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var id = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var role = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+            var stamp = context.Principal?.FindFirst("session_stamp")?.Value;
+            var db = context.HttpContext.RequestServices.GetRequiredService<SupermarketDbContext>();
+            if (!int.TryParse(id, out var userId)) { context.Fail("Phiên không hợp lệ."); return; }
+            var account = await db.Users.AsNoTracking().Where(u => u.UserId == userId && u.IsActive && u.Role == role)
+                .Select(u => new { u.PasswordHash }).SingleOrDefaultAsync();
+            if (account?.PasswordHash is null || stamp != PracticeAccounts.TokenStamp(account.PasswordHash))
+                context.Fail("Tài khoản đã bị khóa hoặc thay đổi quyền.");
+        }
+    };
 });
 
 // Thêm Controllers và dịch vụ Swagger Gen.
@@ -47,11 +62,13 @@ builder.Services.AddSwaggerGen(options => {
 
 var app = builder.Build();
 
-if (args.Contains("--migrate-only"))
+if (args.Contains("--migrate-only") || app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<SupermarketDbContext>().Database.MigrateAsync();
-    return;
+    var db = scope.ServiceProvider.GetRequiredService<SupermarketDbContext>();
+    await db.Database.MigrateAsync();
+    await PracticeAccounts.InitializeAsync(db);
+    if (args.Contains("--migrate-only")) return;
 }
 
 // Bật giao diện Swagger trong môi trường phát triển.
@@ -74,7 +91,7 @@ public sealed class LoginRequestSchemaFilter : ISchemaFilter
     {
         if (context.Type == typeof(MiniSupermarket.API.Controllers.LoginRequestDto))
         {
-            schema.Description = "Tài khoản mẫu: admin / 123456 (Admin) hoặc cashier / 123456 (Cashier).";
+            schema.Description = "Tài khoản mẫu: admin01, cashier01, ware01. Mật khẩu ban đầu 123456.";
         }
     }
 }
@@ -97,7 +114,7 @@ public sealed class JwtAuthorizationOperationFilter : IOperationFilter
         if (path.Equals("api/Auth/login", StringComparison.OrdinalIgnoreCase))
         {
             operation.Summary = "Đăng nhập và nhận JWT";
-            operation.Description = "Các mẫu Admin login/Cashier login chỉ là nội dung điền sẵn, KHÔNG có nghĩa đã đăng nhập. Chọn mẫu, bấm Try it out rồi Execute. Phản hồi trả về role và token. Sao chép token, bấm Authorize để đăng nhập Swagger. Nhãn trạng thái ở góc phải trên chỉ đổi khi JWT được Authorize. Swagger dùng một token tại một thời điểm; muốn đổi vai trò, đăng nhập tài khoản còn lại rồi thay token trong Authorize.";
+            operation.Description = "Chọn tài khoản mẫu, bấm Try it out rồi Execute. Sao chép token vào Authorize để gửi JWT. Khi đổi vai trò, thay token trong Authorize. Chọn mẫu chưa tạo phiên đăng nhập.";
             operation.Responses.TryAdd("401", new OpenApiResponse { Description = "Sai tài khoản hoặc mật khẩu." });
             AddLoginExamples(operation);
             return;
@@ -190,6 +207,11 @@ public sealed class JwtAuthorizationOperationFilter : IOperationFilter
             {
                 Summary = "Đăng nhập với vai trò Cashier",
                 Value = LoginBody("cashier")
+            };
+            mediaType.Examples["Warehouse login"] = new OpenApiExample
+            {
+                Summary = "Đăng nhập với vai trò Thủ kho",
+                Value = LoginBody("ware01")
             };
         }
     }

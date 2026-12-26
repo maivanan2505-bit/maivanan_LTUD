@@ -37,7 +37,8 @@ internal static class BusinessUi
         ["Position"] = "Chức vụ", ["OrderId"] = "Mã đơn hàng", ["OrderDetailId"] = "Mã chi tiết",
         ["OrderDate"] = "Ngày lập", ["EmployeeName"] = "Nhân viên", ["Quantity"] = "Số lượng",
         ["UnitPrice"] = "Đơn giá", ["TotalAmount"] = "Tổng tiền", ["TotalPrice"] = "Thành tiền",
-        ["TotalOrders"] = "Tổng số hóa đơn", ["TotalRevenue"] = "Tổng doanh thu", ["BestSeller"] = "Bán chạy nhất"
+        ["TotalOrders"] = "Tổng số hóa đơn", ["TotalRevenue"] = "Tổng doanh thu", ["BestSeller"] = "Bán chạy nhất",
+        ["Username"] = "Tên đăng nhập", ["Role"] = "Vai trò", ["IsActive"] = "Đang hoạt động"
     };
 
     public static Button Button(string text, Color color)
@@ -66,6 +67,15 @@ internal static class BusinessUi
         {
             foreach (DataGridViewColumn column in grid.Columns)
                 if (ColumnHeadings.TryGetValue(column.DataPropertyName, out var heading)) column.HeaderText = heading;
+        };
+        grid.CellFormatting += (_, e) =>
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].DataPropertyName != "Role") return;
+            if (e.Value is string role)
+            {
+                e.Value = role switch { "Admin" => "Quản trị viên", "Cashier" => "Thu ngân", "Warehouse" => "Thủ kho", _ => role };
+                e.FormattingApplied = true;
+            }
         };
         return grid;
     }

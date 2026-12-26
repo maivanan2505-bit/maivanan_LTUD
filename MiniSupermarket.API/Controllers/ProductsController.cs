@@ -9,7 +9,7 @@ namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
 [Route("api/products")]
-[Authorize(Roles = "Admin,Cashier")]
+[Authorize(Roles = "Admin,Cashier,Warehouse")]
 public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
 {
     public record SqlProductInput(
@@ -27,7 +27,7 @@ public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
         new ProductView(p.ProductId, p.Barcode, p.ProductName, p.Price, p.StockQuantity,
             p.CategoryId, p.Category != null ? p.Category.CategoryName : null));
 
-    [HttpGet]
+    [HttpGet, Authorize(Roles = "Admin,Warehouse")]
     public async Task<IActionResult> GetAll([FromQuery] string? barcode, [FromQuery] int? categoryId)
     {
         var products = db.Products.AsNoTracking();
@@ -41,11 +41,13 @@ public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
     [HttpGet("barcode/{barcode}")]
     public async Task<IActionResult> Find(string barcode)
     {
-        var product = await Views().SingleOrDefaultAsync(p => p.Barcode == barcode);
+        var product = await db.Products.AsNoTracking().Where(p => p.Barcode == barcode)
+            .Select(p => new ProductView(p.ProductId, p.Barcode, p.ProductName, p.Price, p.StockQuantity,
+                p.CategoryId, p.Category != null ? p.Category.CategoryName : null)).SingleOrDefaultAsync();
         return product is null ? NotFound() : Ok(product);
     }
 
-    [HttpPost, Authorize(Roles = "Admin")]
+    [HttpPost, Authorize(Roles = "Admin,Warehouse")]
     public async Task<IActionResult> Create(SqlProductInput input)
     {
         if (!await db.Categories.AnyAsync(c => c.CategoryId == input.CategoryId)) return BadRequest("Nhóm hàng không tồn tại.");
@@ -57,7 +59,7 @@ public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
         return Created($"api/products/barcode/{Uri.EscapeDataString(product.Barcode)}", product);
     }
 
-    [HttpPut("{id:int}"), Authorize(Roles = "Admin")]
+    [HttpPut("{id:int}"), Authorize(Roles = "Admin,Warehouse")]
     public async Task<IActionResult> Update(int id, SqlProductInput input)
     {
         var product = await db.Products.FindAsync(id);
@@ -70,7 +72,7 @@ public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
         return NoContent();
     }
 
-    [HttpDelete("{id:int}"), Authorize(Roles = "Admin")]
+    [HttpDelete("{id:int}"), Authorize(Roles = "Admin,Warehouse")]
     public async Task<IActionResult> Delete(int id)
     {
         var product = await db.Products.FindAsync(id);
@@ -81,7 +83,7 @@ public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id:int}/stock-receipts"), Authorize(Roles = "Admin")]
+    [HttpPost("{id:int}/stock-receipts"), Authorize(Roles = "Admin,Warehouse")]
     public async Task<IActionResult> ReceiveStock(int id, StockReceipt receipt)
     {
         var changed = await db.Products.Where(p => p.ProductId == id &&

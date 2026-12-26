@@ -43,8 +43,24 @@ public sealed class FormProductManagement : Form
         var add = BusinessUi.Button("Thêm", Color.SeaGreen);
         var update = BusinessUi.Button("Cập nhật", Color.SteelBlue);
         var delete = BusinessUi.Button("Xóa", Color.Firebrick);
-        var canManage = SessionManager.CurrentRole == "Admin";
+        var canManage = SessionManager.CurrentRole is "Admin" or "Warehouse";
         add.Enabled = update.Enabled = delete.Enabled = canManage;
+        var receive = BusinessUi.Button("Nhập kho", Color.SeaGreen);
+        receive.Enabled = canManage;
+        receive.Click += async (_, _) => await BusinessUi.RunAsync(this, async () => {
+            if (selectedId is not int id) throw new InvalidOperationException("Chọn sản phẩm cần nhập kho.");
+            using var dialog = new Form { Text = "Nhập kho", StartPosition = FormStartPosition.CenterParent,
+                ClientSize = new Size(300, 110), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false };
+            var amount = new NumericUpDown { Minimum = 1, Maximum = 1000000, Width = 110, Location = new Point(12, 40) };
+            var confirm = new Button { Text = "Xác nhận", DialogResult = DialogResult.OK, Location = new Point(145, 38), Width = 120 };
+            dialog.Controls.AddRange([new Label { Text = "Số lượng nhập thêm", Location = new Point(12, 10), AutoSize = true }, amount, confirm]);
+            dialog.AcceptButton = confirm;
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            if (MessageBox.Show(this, $"Xác nhận nhập thêm {amount.Value} sản phẩm?", "Xác nhận", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (business is not PosPracticeClient client) throw new InvalidOperationException("Không thể nhập kho.");
+            await client.ReceiveStockAsync(id, (int)amount.Value);
+            await LoadProducts();
+        });
         void Clear() { selectedId = null; idLabel.Text = "Mã sản phẩm: Mới"; barcode.Clear(); name.Clear(); price.Value = 0; stock.Value = 0; }
         fresh.Click += (_, _) => Clear();
         ProductInput Input()
@@ -60,7 +76,7 @@ public sealed class FormProductManagement : Form
             if (MessageBox.Show(this, "Xác nhận xóa sản phẩm đã chọn?", "Xác nhận", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             await business.DeleteProductAsync(id); await LoadProducts(); Clear();
         });
-        actions.Controls.AddRange([fresh, add, update, delete]);
+        actions.Controls.AddRange([fresh, add, update, delete, receive]);
         details.Controls.Add(actions);
         layout.Controls.Add(details, 1, 1);
         Controls.Add(layout);

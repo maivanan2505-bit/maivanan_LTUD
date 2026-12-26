@@ -7,7 +7,7 @@ namespace MiniSupermarket.WinForms;
 public record PracticeOrderLine(int OrderDetailId, int ProductId, string ProductName, int Quantity, decimal UnitPrice);
 public record PracticeOrderRow(int OrderId, DateTime OrderDate, int UserId, string? EmployeeName,
     int? CustomerId, string? CustomerName, decimal TotalAmount, IReadOnlyList<PracticeOrderLine> Details);
-public record EmployeeRow(int UserId, string EmployeeCode, string FullName, string Position);
+public record EmployeeRow(int UserId, string EmployeeCode, string FullName, string Position, string? Username, string? Role, bool IsActive);
 
 // Tất cả dữ liệu lấy từ API dùng EF Core và SQL Server.
 internal sealed class PosPracticeClient : IHappyMartBusiness
@@ -65,6 +65,21 @@ internal sealed class PosPracticeClient : IHappyMartBusiness
 
     public async Task<IReadOnlyList<PracticeOrderRow>> GetOrdersAsync() => await Get<List<PracticeOrderRow>>("orders");
     public async Task<IReadOnlyList<EmployeeRow>> GetEmployeesAsync() => await Get<List<EmployeeRow>>("users");
+    public async Task CreateUserAsync(string username, string fullName, string password, string role)
+    {
+        using var response = await Send(HttpMethod.Post, "users", new { username, fullName, password, role });
+        response.EnsureSuccessStatusCode();
+    }
+    public async Task ResetPasswordAsync(int id, string password)
+    {
+        using var response = await Send(HttpMethod.Post, $"users/{id}/reset-password", new { password });
+        response.EnsureSuccessStatusCode();
+    }
+    public async Task ToggleUserAsync(int id)
+    {
+        using var response = await Send(HttpMethod.Patch, $"users/{id}/toggle-lock");
+        response.EnsureSuccessStatusCode();
+    }
 
     public async Task<ProductRow?> FindProductAsync(string barcode)
     {

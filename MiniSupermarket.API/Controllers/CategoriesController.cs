@@ -8,7 +8,7 @@ namespace MiniSupermarket.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize]
+[Authorize(Roles = "Admin,Warehouse")]
 public class CategoriesController(SupermarketDbContext context) : ControllerBase
 {
     [HttpGet]
@@ -41,7 +41,7 @@ public class CategoriesController(SupermarketDbContext context) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Warehouse")]
     public async Task<IActionResult> Update(int id, [FromBody] Category update)
     {
         var category = await context.Categories.FindAsync(id);
@@ -53,7 +53,7 @@ public class CategoriesController(SupermarketDbContext context) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Warehouse")]
     public async Task<IActionResult> Delete(int id)
     {
         var category = await context.Categories.FindAsync(id);

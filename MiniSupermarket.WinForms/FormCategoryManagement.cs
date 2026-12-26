@@ -174,13 +174,13 @@ public class FormCategoryManagement : Form
     // Tự động tải danh sách khi form vừa mở.
     private async void FormCategoryManagement_Activated(object? sender, EventArgs e)
     {
-        var isAdmin = SessionManager.CurrentRole == "Admin";
+        var isAdmin = SessionManager.CurrentRole is "Admin" or "Warehouse";
         btnUpdate.Enabled = isAdmin;
         btnDelete.Enabled = isAdmin;
         if (!isAdmin)
         {
-            btnUpdate.Text = "Sửa (Chỉ Admin)";
-            btnDelete.Text = "Xóa (Chỉ Admin)";
+            btnUpdate.Text = "Sửa";
+            btnDelete.Text = "Xóa";
         }
         Text = $"Quản lý nhóm hàng | MiniSupermarket - Quyền: {SessionManager.CurrentRole}";
         await LoadDataAsync();

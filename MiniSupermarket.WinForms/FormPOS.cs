@@ -53,7 +53,7 @@ public sealed class FormPOS : Form
         layout.Controls.Add(left, 0, 0);
         var right = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(12), BackColor = Color.White, AutoScroll = true };
         var lookup = BusinessUi.Button("Tra khách hàng", Color.SteelBlue);
-        var checkout = BusinessUi.Button("TÍNH HÓA ĐƠN (F9)", Color.DarkGreen);
+        var checkout = BusinessUi.Button("THANH TOÁN (F9)", Color.DarkGreen);
         var clear = BusinessUi.Button("HỦY GIỎ HÀNG", Color.Firebrick);
         right.Controls.AddRange([new Label { Text = "Khách hàng", AutoSize = true }, phone, lookup, customer,
             new Label { Text = "Tổng tiền", AutoSize = true, Margin = new Padding(3, 20, 3, 3) }, total,

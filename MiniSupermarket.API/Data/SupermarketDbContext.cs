@@ -20,6 +20,7 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
         modelBuilder.Entity<Customer>().HasIndex(c => c.PhoneNumber).IsUnique();
         modelBuilder.Entity<Product>().HasIndex(p => p.Barcode).IsUnique();
         modelBuilder.Entity<User>().HasIndex(u => u.EmployeeCode).IsUnique();
+        modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique().HasFilter("[Username] IS NOT NULL");
         modelBuilder.Entity<Order>().HasOne(o => o.User).WithMany(u => u.Orders)
             .HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Order>().HasOne(o => o.Customer).WithMany(c => c.Orders)

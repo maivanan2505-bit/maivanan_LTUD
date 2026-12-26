@@ -21,18 +21,18 @@ Các màn hình được nhúng trong khung
 - `FormCustomerManagement` quản lý khách hàng.
 - `FormPOS` tra mã vạch, lập giỏ hàng, tính tiền và xác nhận hóa đơn.
 - `FormProductManagement` quản lý sản phẩm và giá bán.
-- `FormInventory` theo dõi tồn kho, lọc hàng tồn thấp và nhập thêm hàng.
+- `FormProductManagement` hiển thị tồn kho và cho phép nhập thêm hàng.
 - `FormPracticeOrders` hiển thị đơn hàng và chi tiết.
 - `FormQuickReport` tổng hợp doanh thu theo ngày.
-- `FormEmployees` hiển thị danh sách nhân viên cho Admin.
+- `FormUserManagement` quản trị tài khoản cho Admin.
 
 Nút đang chọn được tô màu và tiêu đề cập nhật theo màn hình. Nút Đăng xuất đóng bàn làm việc để quay lại cửa sổ đăng nhập.
 
 Trong POS, nhập mã vạch như `HM00001`, nhấn Enter, điều chỉnh giỏ hàng và nhập tiền khách đưa. Nhấn F9 để xem chi tiết và xác nhận. API lưu đơn, chi tiết và trừ tồn kho trong cùng giao dịch SQL. Không tích hợp dịch vụ thanh toán thật.
 
-Mục Quản lý Kho hàng đọc tồn kho từ API. Admin có thể xác nhận nhập thêm số lượng. Thao tác nhập kho hiện cập nhật số lượng trực tiếp, chưa lưu lịch sử phiếu nhập riêng.
+Màn hình Sản phẩm đọc tồn kho từ API. Admin và Warehouse có thể xác nhận nhập thêm số lượng. Thao tác nhập kho hiện cập nhật số lượng trực tiếp, chưa lưu lịch sử phiếu nhập riêng.
 
-Các màn hình nghiệp vụ dùng API kết nối SQL Server. Tài khoản mẫu Admin và Cashier được dùng để đăng nhập và phân quyền.
+Các màn hình nghiệp vụ dùng API kết nối SQL Server. Tài khoản mẫu Admin, Cashier và Warehouse được dùng để đăng nhập và phân quyền.
 
 ## 1. Kiến trúc
 
@@ -116,7 +116,7 @@ API dùng truy vấn EF Core bất đồng bộ với `AsNoTracking`, `ToListAsy
 
 WinForms dùng API đọc và ghi SQL Server cho nhóm hàng, khách hàng, sản phẩm và đơn hàng. Mục đơn hàng hiển thị chi tiết từ OrderDetails. Admin có thể xem danh sách nhân viên từ Users. POS lưu hóa đơn và trừ tồn kho trong cùng giao dịch SQL khi xác nhận tính hóa đơn. Không tích hợp thanh toán thật.
 
-Các đường dẫn đọc dữ liệu gồm `/api/users`, `/api/categories`, `/api/products`, `/api/customers`, `/api/orders` và `/api/order-details`. API yêu cầu JWT. Users chỉ dành cho Admin. API sản phẩm chỉ cho Admin thêm, sửa, xóa.
+Các đường dẫn đọc dữ liệu gồm `/api/users`, `/api/categories`, `/api/products`, `/api/customers`, `/api/orders` và `/api/order-details`. API yêu cầu JWT. Users chỉ dành cho Admin. Admin và Warehouse được thêm, sửa, xóa sản phẩm.
 
 Mở `Mini-SuperMarket-hotensinhvien.sln`. Trong Solution Explorer, nhấp phải `MiniSupermarket.TableViewer` và chọn **Set as Startup Project**, sau đó nhấn F5.
 
@@ -124,7 +124,48 @@ Cửa sổ hiển thị đồng thời sáu bảng Users, Categories, Products, 
 
 Ứng dụng đọc kết nối hiện có trong `MiniSupermarket.API/appsettings.json`. SQL Server và cơ sở dữ liệu trong cấu hình phải đang hoạt động. Nếu không tải được, cửa sổ sẽ báo lỗi kết nối.
 
-## 8. Tác giả
+## 8. Hoàn thiện thực hành buổi 4
+
+WinForms dùng một cửa sổ `FormMainShell` gồm thanh bên trái rộng 230 px, thanh tiêu đề 60 px và vùng nội dung. Khi chọn chức năng, ứng dụng đóng form cũ rồi nhúng form mới với `TopLevel = false`, `FormBorderStyle = None`, `Dock = Fill`. Nút đang chọn đổi màu và tiêu đề cập nhật theo màn hình. Đăng xuất xóa JWT, tên và vai trò trong phiên rồi quay về đăng nhập.
+
+| Vai trò | Màn hình mặc định | Chức năng trên thanh bên |
+| --- | --- | --- |
+| Admin | Nhóm hàng | Bán hàng, Danh mục, Sản phẩm, Khách hàng, Báo cáo doanh thu, Quản trị tài khoản |
+| Cashier | Bán hàng | Bán hàng, Khách hàng |
+| Warehouse | Sản phẩm | Danh mục, Sản phẩm và nhập kho trong màn hình sản phẩm |
+
+Các form con gồm `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormQuickReport` và `FormUserManagement`. Báo cáo chọn ngày, hiển thị ba chỉ số số hóa đơn, doanh thu và mặt hàng bán chạy. Quản trị tài khoản hỗ trợ tạo tài khoản, đặt lại mật khẩu và khóa/mở khóa. API kiểm tra JWT và vai trò cho từng chức năng, bao gồm báo cáo chỉ dành cho Admin. Khách hàng chỉ Admin được xóa.
+
+### Tài khoản kiểm thử
+
+Mật khẩu ban đầu của 15 tài khoản là `123456`. Mật khẩu được băm khi khởi tạo trong môi trường thực hành.
+
+| STT | Tên đăng nhập | Họ tên | Vai trò |
+| ---: | --- | --- | --- |
+| 1 | admin01 | Nguyễn Quản Trị | Admin |
+| 2 | admin02 | Trần Giám Đốc | Admin |
+| 3 | cashier01 | Lê Thu Ngân | Cashier |
+| 4 | cashier02 | Phạm Bán Hàng | Cashier |
+| 5 | cashier03 | Hoàng Thu Ngân | Cashier |
+| 6 | cashier04 | Vũ Thị Quầy | Cashier |
+| 7 | cashier05 | Đỗ Bán Lẻ | Cashier |
+| 8 | ware01 | Ngô Quản Kho | Warehouse |
+| 9 | ware02 | Bùi Kiểm Kê | Warehouse |
+| 10 | ware03 | Dương Thủ Kho | Warehouse |
+| 11 | ware04 | Lý Nhập Hàng | Warehouse |
+| 12 | admin_backup | Đặng Hỗ Trợ | Admin |
+| 13 | cashier06 | Hồ Ca Chiều | Cashier |
+| 14 | ware05 | Trương Vận Chuyển | Warehouse |
+| 15 | supervisor | Mai Giám Sát | Admin |
+
+### Kiểm thử
+
+1. Chạy API và WinForms theo mục 4. Đăng nhập lần lượt `admin01`, `cashier01`, `ware01` và kiểm tra thanh bên, màn hình mặc định, tiêu đề và nút đang chọn.
+2. Với Admin, mở báo cáo, chọn ngày có hóa đơn và bấm Xem báo cáo. Kiểm tra ba chỉ số và quản trị tài khoản.
+3. Trong Swagger, gọi `POST /api/Auth/login`, lấy token rồi nhập vào Authorize. Gọi `GET /api/orders/reports/daily?date=2026-01-01`. Admin nhận 200, Cashier và Warehouse nhận 403. Không gửi JWT nhận 401.
+4. Bấm Đăng xuất và kiểm tra màn hình đăng nhập. Đổi tài khoản để kiểm tra quyền mới.
+
+## 9. Tác giả
 
 * **Họ tên sinh viên:** Mai Văn An
 * **Mã sinh viên:** 2124110336
