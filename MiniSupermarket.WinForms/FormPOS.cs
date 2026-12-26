@@ -82,18 +82,32 @@ public sealed class FormPOS : Form
         clear.Click += (_, _) => { cart.Clear(); RefreshCart(); };
         async Task Pay() => await BusinessUi.RunAsync(this, async () => {
             if (checkingOut) return;
-            if (cart.Count == 0) throw new InvalidOperationException("Giỏ hàng đang trống.");
-            if (!decimal.TryParse(cash.Text, out var received) || received < cart.Sum(x => x.TotalPrice))
-                throw new InvalidOperationException("Tiền khách đưa chưa đủ.");
             checkingOut = true;
             try
             {
+            if (cart.Count == 0) throw new InvalidOperationException("Giỏ hàng đang trống.");
+            if (!decimal.TryParse(cash.Text, out var received) || received < cart.Sum(x => x.TotalPrice))
+                throw new InvalidOperationException("Tiền khách đưa chưa đủ.");
+            var totalAmount = cart.Sum(x => x.TotalPrice);
+            var customerPhone = phone.Text.Trim();
+            if (customerPhone.Length > 0 && await business.FindCustomerAsync(customerPhone) is null)
+                throw new InvalidOperationException("Không tìm thấy khách hàng. Kiểm tra số điện thoại hoặc để trống cho khách vãng lai.");
+            var summary = string.Join(Environment.NewLine, cart.Select(x =>
+                $"{x.ProductName} × {x.Quantity} = {x.TotalPrice:N0} đ"));
+            var confirmation = $"Chi tiết hóa đơn:{Environment.NewLine}{summary}{Environment.NewLine}{Environment.NewLine}" +
+                $"Khách hàng: {(customerPhone.Length == 0 ? "Khách vãng lai" : customerPhone)}{Environment.NewLine}" +
+                $"Tổng tiền: {totalAmount:N0} đ{Environment.NewLine}Tiền khách đưa: {received:N0} đ{Environment.NewLine}" +
+                $"Tiền thừa: {received - totalAmount:N0} đ{Environment.NewLine}{Environment.NewLine}" +
+                "Xác nhận lưu hóa đơn và cập nhật tồn kho?";
+            if (MessageBox.Show(this, confirmation, "Xác nhận hóa đơn", MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return;
                 await business.CheckoutAsync(new CheckoutInput(string.IsNullOrWhiteSpace(phone.Text) ? null : phone.Text.Trim(),
                     cart.Select(x => new CheckoutLine(x.ProductId, x.Quantity, x.UnitPrice)).ToList()));
-            }
-            finally { checkingOut = false; }
             cart.Clear(); cash.Clear(); phone.Clear(); customer.Text = "Khách vãng lai"; RefreshCart();
             MessageBox.Show(this, "Đã lưu đơn hàng và cập nhật tồn kho.", "Happy Mart");
+            }
+            finally { checkingOut = false; }
         });
         checkout.Click += async (_, _) => await Pay();
         KeyDown += async (_, e) => { if (e.KeyCode == Keys.F9) { e.SuppressKeyPress = true; await Pay(); } };
