@@ -5,11 +5,11 @@ internal static class SampleCustomerAddresses
     // Địa chỉ mẫu tham khảo các trụ sở công khai sau sắp xếp năm 2025.
     internal static readonly string[] Values =
     [
-        "45-47 Lê Duẩn, Phường Sài Gòn, Thành phố Hồ Chí Minh",
-        "30 Phùng Khắc Khoan, Phường Tân Định, Thành phố Hồ Chí Minh",
-        "92 Nguyễn Trãi, Phường Bến Thành, Thành phố Hồ Chí Minh",
-        "275 Nguyễn Trãi, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh",
-        "611/20 Điện Biên Phủ, Phường Bàn Cờ, Thành phố Hồ Chí Minh",
+        "17 Chân Lý, Phường Thủ Đức, Thành phố Hồ Chí Minh",
+        "6-6A Phan Đăng Lưu, Phường Bình Thạnh, Thành phố Hồ Chí Minh",
+        "2 đường số 5, Phường Hiệp Bình, Thành phố Hồ Chí Minh",
+        "472 Tô Ngọc Vân, Phường Tam Bình, Thành phố Hồ Chí Minh",
+        "355-355/5 Nơ Trang Long, Phường Bình Lợi Trung, Thành phố Hồ Chí Minh",
         "99-99A Trần Quốc Thảo, Phường Xuân Hòa, Thành phố Hồ Chí Minh",
         "82 Bà Huyện Thanh Quan, Phường Nhiêu Lộc, Thành phố Hồ Chí Minh",
         "18 Đoàn Như Hài, Phường Xóm Chiếu, Thành phố Hồ Chí Minh",
