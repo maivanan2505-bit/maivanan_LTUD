@@ -131,10 +131,14 @@ WinForms dùng một cửa sổ `FormMainShell` gồm thanh bên trái rộng 23
 | Vai trò | Màn hình mặc định | Chức năng trên thanh bên |
 | --- | --- | --- |
 | Admin | Nhóm hàng | Bán hàng, Danh mục, Sản phẩm, Khách hàng, Đơn hàng, Báo cáo doanh thu, Quản trị tài khoản |
-| Cashier | Bán hàng | Bán hàng, Khách hàng |
+| Cashier | Bán hàng | Bán hàng, Khách hàng, Danh sách sản phẩm, Đơn hàng của mình |
 | Warehouse | Sản phẩm | Danh mục, Sản phẩm và nhập kho trong màn hình sản phẩm |
 
 Các form con gồm `FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormQuickReport` và `FormUserManagement`. Báo cáo chọn ngày, hiển thị ba chỉ số số hóa đơn, doanh thu và mặt hàng bán chạy. Quản trị tài khoản hỗ trợ tạo tài khoản, đặt lại mật khẩu và khóa/mở khóa. API kiểm tra JWT và vai trò cho từng chức năng, bao gồm báo cáo chỉ dành cho Admin. Khách hàng chỉ Admin được xóa.
+
+Thu ngân có thể tra cứu danh sách sản phẩm ở chế độ chỉ đọc và xem các đơn hàng do mình lập. Admin xem được đơn hàng của mọi nhân viên.
+
+Địa chỉ khách hàng mẫu dùng số nhà, đường, phường và thành phố. Các địa chỉ tham khảo trụ sở công khai trong [danh sách phường sau sắp xếp](https://thanhuytphcm.vn/tin-tuc/thanh-pho-ho-chi-minh-hom-nay-van-hanh-thu-nghiem-102-phuong-xa-moi-1491937154). Đây là dữ liệu minh họa. Migration chỉ thay các địa chỉ mẫu cũ khớp dữ liệu ban đầu.
 
 ### Tài khoản kiểm thử
 

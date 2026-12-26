@@ -24,9 +24,17 @@ public sealed class OrdersController(SupermarketDbContext db, SalesService sales
                 .Select(d => new SqlOrderLine(d.OrderDetailId, d.ProductId,
                     d.Product != null ? d.Product.ProductName : "", d.Quantity, d.UnitPrice)).ToList()));
 
-    [HttpGet, Authorize(Roles = "Admin")]
-    public async Task<ActionResult<List<OrderView>>> GetAll(CancellationToken cancellationToken) =>
-        Ok(await OrderViews(db.Orders.AsNoTracking().OrderByDescending(o => o.OrderId)).ToListAsync(cancellationToken));
+    [HttpGet]
+    public async Task<ActionResult<List<OrderView>>> GetAll(CancellationToken cancellationToken)
+    {
+        var orders = db.Orders.AsNoTracking();
+        if (!User.IsInRole("Admin"))
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Unauthorized();
+            orders = orders.Where(o => o.UserId == userId);
+        }
+        return Ok(await OrderViews(orders.OrderByDescending(o => o.OrderId)).ToListAsync(cancellationToken));
+    }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<OrderView>> GetById(int id, CancellationToken cancellationToken)

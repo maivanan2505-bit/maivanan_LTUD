@@ -2,22 +2,23 @@ namespace MiniSupermarket.API.Data;
 
 internal static class SampleCustomerAddresses
 {
+    // Địa chỉ mẫu tham khảo các trụ sở công khai sau sắp xếp năm 2025.
     internal static readonly string[] Values =
     [
-        "12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
-        "45 Trần Não, Quận 2, TP. Hồ Chí Minh",
-        "78 Võ Văn Tần, Quận 3, TP. Hồ Chí Minh",
-        "26 Hoàng Diệu, Quận 4, TP. Hồ Chí Minh",
-        "113 Nguyễn Trãi, Quận 5, TP. Hồ Chí Minh",
-        "64 Hậu Giang, Quận 6, TP. Hồ Chí Minh",
-        "25 Nguyễn Thị Thập, Quận 7, TP. Hồ Chí Minh",
-        "91 Phạm Thế Hiển, Quận 8, TP. Hồ Chí Minh",
-        "38 Lê Văn Việt, Quận 9, TP. Hồ Chí Minh",
-        "72 Thành Thái, Quận 10, TP. Hồ Chí Minh",
-        "19 Lạc Long Quân, Quận 11, TP. Hồ Chí Minh",
-        "56 Nguyễn Ảnh Thủ, Quận 12, TP. Hồ Chí Minh",
-        "84 Xô Viết Nghệ Tĩnh, Bình Thạnh, TP. Hồ Chí Minh",
-        "33 Quang Trung, Gò Vấp, TP. Hồ Chí Minh",
-        "107 Hoàng Văn Thụ, Tân Bình, TP. Hồ Chí Minh",
+        "45-47 Lê Duẩn, Phường Sài Gòn, Thành phố Hồ Chí Minh",
+        "30 Phùng Khắc Khoan, Phường Tân Định, Thành phố Hồ Chí Minh",
+        "92 Nguyễn Trãi, Phường Bến Thành, Thành phố Hồ Chí Minh",
+        "275 Nguyễn Trãi, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh",
+        "611/20 Điện Biên Phủ, Phường Bàn Cờ, Thành phố Hồ Chí Minh",
+        "99-99A Trần Quốc Thảo, Phường Xuân Hòa, Thành phố Hồ Chí Minh",
+        "82 Bà Huyện Thanh Quan, Phường Nhiêu Lộc, Thành phố Hồ Chí Minh",
+        "18 Đoàn Như Hài, Phường Xóm Chiếu, Thành phố Hồ Chí Minh",
+        "85-87 Tân Vĩnh, Phường Khánh Hội, Thành phố Hồ Chí Minh",
+        "405 Hoàng Diệu, Phường Vĩnh Hội, Thành phố Hồ Chí Minh",
+        "462-464-466 An Dương Vương, Phường Chợ Quán, Thành phố Hồ Chí Minh",
+        "780 Trần Hưng Đạo, Phường An Đông, Thành phố Hồ Chí Minh",
+        "279 Hải Thượng Lãn Ông, Phường Chợ Lớn, Thành phố Hồ Chí Minh",
+        "154 Tháp Mười, Phường Bình Tây, Thành phố Hồ Chí Minh",
+        "107 Cao Văn Lầu, Phường Bình Tiên, Thành phố Hồ Chí Minh"
     ];
 }

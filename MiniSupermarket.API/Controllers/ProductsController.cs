@@ -27,7 +27,7 @@ public sealed class ProductsController(SupermarketDbContext db) : ControllerBase
         new ProductView(p.ProductId, p.Barcode, p.ProductName, p.Price, p.StockQuantity,
             p.CategoryId, p.Category != null ? p.Category.CategoryName : null));
 
-    [HttpGet, Authorize(Roles = "Admin,Warehouse")]
+    [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? barcode, [FromQuery] int? categoryId)
     {
         var products = db.Products.AsNoTracking();
