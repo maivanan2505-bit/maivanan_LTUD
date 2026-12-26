@@ -653,8 +653,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 1,
                             Barcode = "HM00001",
                             CategoryId = 1,
-                            Price = 12000m,
-                            ProductName = "Bánh quy bơ",
+                            Price = 22000m,
+                            ProductName = "Bánh quy bơ hộp 150g",
                             StockQuantity = 50
                         },
                         new
@@ -662,8 +662,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 2,
                             Barcode = "HM00002",
                             CategoryId = 2,
-                            Price = 15500m,
-                            ProductName = "Trà xanh chai",
+                            Price = 12000m,
+                            ProductName = "Trà xanh chai 455ml",
                             StockQuantity = 55
                         },
                         new
@@ -671,8 +671,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 3,
                             Barcode = "HM00003",
                             CategoryId = 3,
-                            Price = 19000m,
-                            ProductName = "Sữa tươi 1L",
+                            Price = 35000m,
+                            ProductName = "Sữa tươi tiệt trùng 1L",
                             StockQuantity = 60
                         },
                         new
@@ -680,8 +680,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 4,
                             Barcode = "HM00004",
                             CategoryId = 4,
-                            Price = 22500m,
-                            ProductName = "Mì vị bò",
+                            Price = 4500m,
+                            ProductName = "Mì ăn liền vị bò gói 75g",
                             StockQuantity = 65
                         },
                         new
@@ -689,8 +689,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 5,
                             Barcode = "HM00005",
                             CategoryId = 5,
-                            Price = 26000m,
-                            ProductName = "Dầu ăn 1L",
+                            Price = 48000m,
+                            ProductName = "Dầu ăn chai 1L",
                             StockQuantity = 70
                         },
                         new
@@ -698,8 +698,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 6,
                             Barcode = "HM00006",
                             CategoryId = 6,
-                            Price = 29500m,
-                            ProductName = "Gạo thơm 5kg",
+                            Price = 28000m,
+                            ProductName = "Gạo thơm túi 1kg",
                             StockQuantity = 75
                         },
                         new
@@ -707,8 +707,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 7,
                             Barcode = "HM00007",
                             CategoryId = 7,
-                            Price = 33000m,
-                            ProductName = "Khoai tây chiên 52g",
+                            Price = 15000m,
+                            ProductName = "Khoai tây chiên gói 52g",
                             StockQuantity = 80
                         },
                         new
@@ -716,8 +716,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 8,
                             Barcode = "HM00008",
                             CategoryId = 8,
-                            Price = 36500m,
-                            ProductName = "Táo sấy 100g",
+                            Price = 32000m,
+                            ProductName = "Táo sấy túi 100g",
                             StockQuantity = 85
                         },
                         new
@@ -725,7 +725,7 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 9,
                             Barcode = "HM00009",
                             CategoryId = 9,
-                            Price = 40000m,
+                            Price = 38000m,
                             ProductName = "Thịt hộp 200g",
                             StockQuantity = 90
                         },
@@ -734,8 +734,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 10,
                             Barcode = "HM00010",
                             CategoryId = 10,
-                            Price = 43500m,
-                            ProductName = "Cà phê hòa tan 20 gói",
+                            Price = 55000m,
+                            ProductName = "Cà phê hòa tan hộp 20 gói",
                             StockQuantity = 95
                         },
                         new
@@ -743,8 +743,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 11,
                             Barcode = "HM00011",
                             CategoryId = 11,
-                            Price = 47000m,
-                            ProductName = "Xúc xích tiệt trùng 200g",
+                            Price = 28000m,
+                            ProductName = "Xúc xích tiệt trùng gói 200g",
                             StockQuantity = 100
                         },
                         new
@@ -752,8 +752,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 12,
                             Barcode = "HM00012",
                             CategoryId = 12,
-                            Price = 50500m,
-                            ProductName = "Dầu gội 650ml",
+                            Price = 79000m,
+                            ProductName = "Dầu gội chai 650ml",
                             StockQuantity = 105
                         },
                         new
@@ -761,8 +761,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 13,
                             Barcode = "HM00013",
                             CategoryId = 13,
-                            Price = 54000m,
-                            ProductName = "Nước rửa chén 750ml",
+                            Price = 32000m,
+                            ProductName = "Nước rửa chén chai 750ml",
                             StockQuantity = 110
                         },
                         new
@@ -770,8 +770,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 14,
                             Barcode = "HM00014",
                             CategoryId = 14,
-                            Price = 57500m,
-                            ProductName = "Hộp đựng thực phẩm",
+                            Price = 25000m,
+                            ProductName = "Hộp đựng thực phẩm 1L",
                             StockQuantity = 115
                         },
                         new
@@ -779,8 +779,8 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 15,
                             Barcode = "HM00015",
                             CategoryId = 15,
-                            Price = 61000m,
-                            ProductName = "Bút bi xanh",
+                            Price = 4000m,
+                            ProductName = "Bút bi xanh cây",
                             StockQuantity = 120
                         });
                 });

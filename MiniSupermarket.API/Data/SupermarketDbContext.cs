@@ -39,13 +39,13 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
             CategoryId = i + 1, CategoryName = name, Description = "Nhóm hàng Happy Mart"
         }));
 
-        string[] products = ["Bánh quy bơ", "Trà xanh chai", "Sữa tươi 1L", "Mì vị bò", "Dầu ăn 1L",
-            "Gạo thơm 5kg", "Khoai tây chiên 52g", "Táo sấy 100g", "Thịt hộp 200g", "Cà phê hòa tan 20 gói",
-            "Xúc xích tiệt trùng 200g", "Dầu gội 650ml", "Nước rửa chén 750ml", "Hộp đựng thực phẩm", "Bút bi xanh"];
+        string[] products = ["Bánh quy bơ hộp 150g", "Trà xanh chai 455ml", "Sữa tươi tiệt trùng 1L", "Mì ăn liền vị bò gói 75g", "Dầu ăn chai 1L",
+            "Gạo thơm túi 1kg", "Khoai tây chiên gói 52g", "Táo sấy túi 100g", "Thịt hộp 200g", "Cà phê hòa tan hộp 20 gói",
+            "Xúc xích tiệt trùng gói 200g", "Dầu gội chai 650ml", "Nước rửa chén chai 750ml", "Hộp đựng thực phẩm 1L", "Bút bi xanh cây"];
         modelBuilder.Entity<Product>().HasData(products.Select((name, i) => new Product
         {
             ProductId = i + 1, Barcode = $"HM{ i + 1:D5}", ProductName = name,
-            CategoryId = i + 1, Price = 12000 + i * 3500, StockQuantity = 50 + i * 5
+            CategoryId = i + 1, Price = new decimal[] { 22000, 12000, 35000, 4500, 48000, 28000, 15000, 32000, 38000, 55000, 28000, 79000, 32000, 25000, 4000 }[i], StockQuantity = 50 + i * 5
         }));
 
         string[] customers = ["Nguyễn Văn A", "Trần Thị B", "Lê Văn C", "Phạm Hồng Nhung", "Võ Thành Nam",
